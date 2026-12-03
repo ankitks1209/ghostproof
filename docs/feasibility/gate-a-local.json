@@ -1,0 +1,276 @@
+{
+  "label": "LOCAL run on the developer machine. NOT a hosted result.",
+  "timestamp_utc": "2026-12-02T23:10:49.022302+00:00",
+  "python_version": "3.12.16",
+  "platform": "macOS-27.2.1-arm64-arm-64bit",
+  "sys_platform": "darwin",
+  "server_bind": "127.0.0.1:64463",
+  "responses": {
+    "health": {
+      "status": "ok",
+      "busy": false
+    },
+    "info": {
+      "python_version": "3.12.16",
+      "platform": "macOS-27.2.1-arm64-arm-64bit",
+      "sys_platform": "darwin",
+      "constants": {
+        "probe_timeout_s": 5.0,
+        "sleep_test_s": 60,
+        "sigterm_grace_s": 2.0,
+        "reap_wait_s": 5.0,
+        "output_cap_bytes_per_stream": 8192,
+        "max_concurrent_executions": 1,
+        "queue": false
+      },
+      "probes": [
+        "fail",
+        "pass",
+        "timeout"
+      ],
+      "memory": {
+        "own_process_rss_bytes": 60506112,
+        "own_process_rss_source": "ps -o rss= (KiB converted to bytes)",
+        "own_process_peak_rss_bytes": 60506112,
+        "own_process_peak_rss_note": "RUSAGE_SELF ru_maxrss: lifetime peak of this server process.",
+        "child_maxrss_cumulative_bytes": 5275648,
+        "child_maxrss_note": "RUSAGE_CHILDREN ru_maxrss: cumulative maximum RSS over all reaped descendants of this server process since it started. It is NOT per-call and NOT an aggregate (summed or simultaneous) peak.",
+        "aggregate_peak_memory_measured": false,
+        "aggregate_peak_memory_note": "Aggregate peak memory (server plus subprocesses) is not measured here; read it from the host dashboard/metrics."
+      },
+      "cors_allowed_origins": [
+        "http://localhost:5173"
+      ],
+      "timestamp_utc": "2026-12-02T23:10:37.699425+00:00"
+    },
+    "pass": {
+      "probe": "pass",
+      "expected_outcome": "pass",
+      "outcome": "pass",
+      "as_expected": true,
+      "exit_code": 0,
+      "timed_out": false,
+      "termination": "not_needed",
+      "child_reaped": true,
+      "process_group_gone": true,
+      "stdout": {
+        "text": ".                                                                        [100%]\n1 passed in 0.19s\n",
+        "total_bytes": 98,
+        "truncated": false
+      },
+      "stderr": {
+        "text": "",
+        "total_bytes": 0,
+        "truncated": false
+      },
+      "argv_template": [
+        "<PYTHON>",
+        "-m",
+        "pytest",
+        "-p",
+        "no:cacheprovider",
+        "--noconftest",
+        "-o",
+        "addopts=",
+        "--rootdir=<DISPOSABLE>/work",
+        "-q",
+        "test_probe_pass.py"
+      ],
+      "env_names": [
+        "HOME",
+        "LANG",
+        "LC_ALL",
+        "PATH",
+        "PYTEST_DISABLE_PLUGIN_AUTOLOAD",
+        "PYTHONDONTWRITEBYTECODE",
+        "PYTHONHASHSEED",
+        "PYTHONNOUSERSITE",
+        "PYTHONPATH",
+        "TMPDIR"
+      ],
+      "elapsed_s": 0.348,
+      "temp_dir_removed": true,
+      "memory": {
+        "own_process_rss_bytes": 60538880,
+        "own_process_rss_source": "ps -o rss= (KiB converted to bytes)",
+        "own_process_peak_rss_bytes": 60588032,
+        "own_process_peak_rss_note": "RUSAGE_SELF ru_maxrss: lifetime peak of this server process.",
+        "child_maxrss_cumulative_bytes": 38060032,
+        "child_maxrss_note": "RUSAGE_CHILDREN ru_maxrss: cumulative maximum RSS over all reaped descendants of this server process since it started. It is NOT per-call and NOT an aggregate (summed or simultaneous) peak.",
+        "aggregate_peak_memory_measured": false,
+        "aggregate_peak_memory_note": "Aggregate peak memory (server plus subprocesses) is not measured here; read it from the host dashboard/metrics."
+      },
+      "python_version": "3.12.16",
+      "constants": {
+        "probe_timeout_s": 5.0,
+        "sleep_test_s": 60,
+        "sigterm_grace_s": 2.0,
+        "reap_wait_s": 5.0,
+        "output_cap_bytes_per_stream": 8192,
+        "max_concurrent_executions": 1,
+        "queue": false
+      }
+    },
+    "fail": {
+      "probe": "fail",
+      "expected_outcome": "fail",
+      "outcome": "fail",
+      "as_expected": true,
+      "exit_code": 1,
+      "timed_out": false,
+      "termination": "not_needed",
+      "child_reaped": true,
+      "process_group_gone": true,
+      "stdout": {
+        "text": "F                                                                        [100%]\n=================================== FAILURES ===================================\n_______________________________ test_probe_fail ________________________________\n\n    def test_probe_fail():\n>       assert 1 + 1 == 3\nE       assert (1 + 1) == 3\n\ntest_probe_fail.py:2: AssertionError\n=========================== short test summary info ============================\nFAILED <TMPDIR>/gp-probe-1sc3kehm/work::test_probe_fail\n1 failed in 0.13s\n",
+        "total_bytes": 580,
+        "truncated": false
+      },
+      "stderr": {
+        "text": "",
+        "total_bytes": 0,
+        "truncated": false
+      },
+      "argv_template": [
+        "<PYTHON>",
+        "-m",
+        "pytest",
+        "-p",
+        "no:cacheprovider",
+        "--noconftest",
+        "-o",
+        "addopts=",
+        "--rootdir=<DISPOSABLE>/work",
+        "-q",
+        "test_probe_fail.py"
+      ],
+      "env_names": [
+        "HOME",
+        "LANG",
+        "LC_ALL",
+        "PATH",
+        "PYTEST_DISABLE_PLUGIN_AUTOLOAD",
+        "PYTHONDONTWRITEBYTECODE",
+        "PYTHONHASHSEED",
+        "PYTHONNOUSERSITE",
+        "PYTHONPATH",
+        "TMPDIR"
+      ],
+      "elapsed_s": 0.285,
+      "temp_dir_removed": true,
+      "memory": {
+        "own_process_rss_bytes": 49856512,
+        "own_process_rss_source": "ps -o rss= (KiB converted to bytes)",
+        "own_process_peak_rss_bytes": 60604416,
+        "own_process_peak_rss_note": "RUSAGE_SELF ru_maxrss: lifetime peak of this server process.",
+        "child_maxrss_cumulative_bytes": 38060032,
+        "child_maxrss_note": "RUSAGE_CHILDREN ru_maxrss: cumulative maximum RSS over all reaped descendants of this server process since it started. It is NOT per-call and NOT an aggregate (summed or simultaneous) peak.",
+        "aggregate_peak_memory_measured": false,
+        "aggregate_peak_memory_note": "Aggregate peak memory (server plus subprocesses) is not measured here; read it from the host dashboard/metrics."
+      },
+      "python_version": "3.12.16",
+      "constants": {
+        "probe_timeout_s": 5.0,
+        "sleep_test_s": 60,
+        "sigterm_grace_s": 2.0,
+        "reap_wait_s": 5.0,
+        "output_cap_bytes_per_stream": 8192,
+        "max_concurrent_executions": 1,
+        "queue": false
+      }
+    },
+    "timeout": {
+      "probe": "timeout",
+      "expected_outcome": "timeout",
+      "outcome": "timeout",
+      "as_expected": true,
+      "exit_code": -15,
+      "timed_out": true,
+      "termination": "sigterm",
+      "child_reaped": true,
+      "process_group_gone": true,
+      "stdout": {
+        "text": "",
+        "total_bytes": 0,
+        "truncated": false
+      },
+      "stderr": {
+        "text": "",
+        "total_bytes": 0,
+        "truncated": false
+      },
+      "argv_template": [
+        "<PYTHON>",
+        "-m",
+        "pytest",
+        "-p",
+        "no:cacheprovider",
+        "--noconftest",
+        "-o",
+        "addopts=",
+        "--rootdir=<DISPOSABLE>/work",
+        "-q",
+        "test_probe_sleep.py"
+      ],
+      "env_names": [
+        "HOME",
+        "LANG",
+        "LC_ALL",
+        "PATH",
+        "PYTEST_DISABLE_PLUGIN_AUTOLOAD",
+        "PYTHONDONTWRITEBYTECODE",
+        "PYTHONHASHSEED",
+        "PYTHONNOUSERSITE",
+        "PYTHONPATH",
+        "TMPDIR"
+      ],
+      "elapsed_s": 5.02,
+      "temp_dir_removed": true,
+      "memory": {
+        "own_process_rss_bytes": 15958016,
+        "own_process_rss_source": "ps -o rss= (KiB converted to bytes)",
+        "own_process_peak_rss_bytes": 60604416,
+        "own_process_peak_rss_note": "RUSAGE_SELF ru_maxrss: lifetime peak of this server process.",
+        "child_maxrss_cumulative_bytes": 38060032,
+        "child_maxrss_note": "RUSAGE_CHILDREN ru_maxrss: cumulative maximum RSS over all reaped descendants of this server process since it started. It is NOT per-call and NOT an aggregate (summed or simultaneous) peak.",
+        "aggregate_peak_memory_measured": false,
+        "aggregate_peak_memory_note": "Aggregate peak memory (server plus subprocesses) is not measured here; read it from the host dashboard/metrics."
+      },
+      "python_version": "3.12.16",
+      "constants": {
+        "probe_timeout_s": 5.0,
+        "sleep_test_s": 60,
+        "sigterm_grace_s": 2.0,
+        "reap_wait_s": 5.0,
+        "output_cap_bytes_per_stream": 8192,
+        "max_concurrent_executions": 1,
+        "queue": false
+      }
+    },
+    "concurrent_request_during_run": {
+      "status_code": 409,
+      "body": {
+        "detail": {
+          "error": "busy"
+        }
+      }
+    },
+    "concurrent_first_request_status": 200,
+    "after_concurrency_health": {
+      "status": "ok",
+      "busy": false
+    },
+    "cors": {
+      "configured_origin": "http://localhost:5173",
+      "allowed_origin_header": "http://localhost:5173",
+      "disallowed_origin_header": null,
+      "preflight_status": 200,
+      "preflight_allow_methods": "GET, POST, OPTIONS"
+    }
+  },
+  "cleanup_verification": {
+    "gp_probe_temp_dirs_before": [],
+    "gp_probe_temp_dirs_after": [],
+    "leftover_probe_processes": []
+  }
+}

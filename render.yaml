@@ -1,0 +1,46 @@
+# Render Blueprint for the GhostProof Backend (task 1.4, Requirements 20.3, 20.5, 20.6).
+# Hosting config only. Contains no application code.
+#
+# Free plan only: one web service, no disks, no databases, no Key Value, no add-ons.
+#   Free tier facts (checked 2026-12-03): https://render.com/docs/free
+# Blueprint field reference:
+#   https://render.com/docs/blueprint-spec
+# Python version pinning (PYTHON_VERSION must be a fully qualified version):
+#   https://render.com/docs/python-version
+#
+# Before this file is used, a human must approve creating the public GitHub repo
+# and connect it in Render. See deploy/README.md for the ordered steps.
+services:
+  - type: web
+    name: ghostproof-backend
+    runtime: python
+    plan: free
+    # Region omitted on purpose: Render's default applies and cannot be changed later.
+
+    # Installs the pinned runtime and backend dependency sets, then the project itself
+    # without re-resolving dependencies (--no-deps keeps the pinned versions).
+    buildCommand: pip install -r requirements/runtime.txt -r requirements/backend.txt && pip install --no-deps .
+
+    # Single worker, bound to the port Render provides in $PORT (Requirement 20.3).
+    # Gate A runs the probe. Task 12 or later changes this to the real Backend app.
+    startCommand: uvicorn probe.app:app --host 0.0.0.0 --port $PORT --workers 1
+
+    healthCheckPath: /health
+
+    # Conservative on purpose: deploys happen only when a human triggers them.
+    # A Gate A/B measurement must be tied to a known revision, and automatic deploys
+    # would restart the service (losing the sleep/cold-start state being measured) and
+    # spend monthly build pipeline minutes on every commit. Switch to `commit` or
+    # `checksPass` only after Gate B is recorded.
+    autoDeployTrigger: "off"
+
+    envVars:
+      # Full Python 3.12.x version, matching the local .venv (3.12.16).
+      # The Render doc above says any released version from 3.7.3 onward is accepted.
+      - key: PYTHON_VERSION
+        value: 3.12.16
+      # Comma-separated list of allowed browser origins for CORS, for example
+      # https://ghostproof.pages.dev (no trailing slash, no path). The human sets this
+      # in the Render dashboard to the Cloudflare Pages URL after Pages is created.
+      - key: GHOSTPROOF_ALLOWED_ORIGINS
+        sync: false

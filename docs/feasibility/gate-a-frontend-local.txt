@@ -1,0 +1,279 @@
+GhostProof Gate A frontend probe - LOCAL capture (not hosted)
+Date (UTC): 2026-12-03T14:16:14Z
+Backend: probe/app.py via uvicorn http://127.0.0.1:54762, GHOSTPROOF_ALLOWED_ORIGINS=http://127.0.0.1:54763
+Frontend: built with VITE_API_BASE_URL=http://127.0.0.1:54762, served by vite preview http://127.0.0.1:54763
+Method: curl against the live local probe, plus the page's own fetch/format helper
+  (frontend/src/probe/probeClient.ts) run under Node (v24.18.0) against the same probe.
+Limits: NO real browser was used. The page was not rendered or clicked. Browser CORS
+  enforcement is NOT proven; only the server's CORS response headers are shown.
+  Node's fetch does not enforce CORS. Local loopback only; not the hosted deployment.
+
+=== npm run build with VITE_API_BASE_URL=http://127.0.0.1:54762 (exit 0) ===
+
+> ghostproof-frontend@0.0.0 build
+> tsc --noEmit && vite build
+
+vite v8.4.1 building client environment for production...
+transforming...
+✓ 17 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                  0.32 kB │ gzip:  0.23 kB
+dist/assets/index-CwqFJ6jR.js  223.28 kB │ gzip: 70.28 kB
+
+✓ built in 71ms
+
+=== npm run build with VITE_API_BASE_URL unset (exit 0; built to dist-unset) ===
+
+> ghostproof-frontend@0.0.0 build
+> tsc --noEmit && vite build --outDir dist-unset --emptyOutDir
+
+vite v8.4.1 building client environment for production...
+transforming...
+✓ 17 modules transformed.
+rendering chunks...
+computing gzip size...
+dist-unset/index.html                  0.32 kB │ gzip:  0.23 kB
+dist-unset/assets/index-CrkP2FBI.js  223.36 kB │ gzip: 70.30 kB
+
+✓ built in 74ms
+-- unset-URL message present in dist-unset bundle:
+VITE_API_BASE_URL is not set. Rebuild the page with VITE_API_BASE_URL set to the backend URL, for example VITE_API_BASE_URL=http://127.0.0.1:8001 npm run build.
+base-URL occurrences in unset bundle: 0
+
+=== built page served by vite preview (http://127.0.0.1:54763/) ===
+HTTP/1.1 200 OK
+Vary: Origin
+Content-Type: text/html
+Cache-Control: no-cache
+Etag: W/"141-Nh8efm7jPr4DQS4wT9+ACMEOT+k"
+Date: Thu, 03 Dec 2026 14:16:15 GMT
+Connection: keep-alive
+Keep-Alive: timeout=5
+Content-Length: 321
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>GhostProof</title>
+    <script type="module" crossorigin src="/assets/index-CwqFJ6jR.js"></script>
+  </head>
+  <body>
+    <div id="root"></div>
+
+-- built (URL-set) bundle contains base URL and banner text:
+   1 http://127.0.0.1:54762
+GhostProof Gate A probe page
+
+=== curl GET /health ===
+HTTP/1.1 200 OK
+date: Thu, 03 Dec 2026 14:16:14 GMT
+server: uvicorn
+content-length: 28
+content-type: application/json
+vary: Origin
+
+{"status":"ok","busy":false}
+
+=== curl GET /probe/info ===
+HTTP/1.1 200 OK
+date: Thu, 03 Dec 2026 14:16:14 GMT
+server: uvicorn
+content-length: 1073
+content-type: application/json
+vary: Origin
+
+{"python_version":"3.12.16","platform":"macOS-27.2.1-arm64-arm-64bit","sys_platform":"darwin","constants":{"probe_timeout_s":5.0,"sleep_test_s":60,"sigterm_grace_s":2.0,"reap_wait_s":5.0,"output_cap_bytes_per_stream":8192,"max_concurrent_executions":1,"queue":false},"probes":["fail","pass","timeout"],"memory":{"own_process_rss_bytes":48562176,"own_process_rss_source":"ps -o rss= (KiB converted to bytes)","own_process_peak_rss_bytes":48726016,"own_process_peak_rss_note":"RUSAGE_SELF ru_maxrss: lifetime peak of this server process.","child_maxrss_cumulative_bytes":5275648,"child_maxrss_note":"RUSAGE_CHILDREN ru_maxrss: cumulative maximum RSS over all reaped descendants of this server process since it started. It is NOT per-call and NOT an aggregate (summed or simultaneous) peak.","aggregate_peak_memory_measured":false,"aggregate_peak_memory_note":"Aggregate peak memory (server plus subprocesses) is not measured here; read it from the host dashboard/metrics."},"cors_allowed_origins":["http://127.0.0.1:54763"],"timestamp_utc":"2026-12-03T14:16:15.099680+00:00"}
+
+=== curl POST /probe/pass ===
+HTTP/1.1 200 OK
+date: Thu, 03 Dec 2026 14:16:14 GMT
+server: uvicorn
+content-length: 1622
+content-type: application/json
+vary: Origin
+
+{"probe":"pass","expected_outcome":"pass","outcome":"pass","as_expected":true,"exit_code":0,"timed_out":false,"termination":"not_needed","child_reaped":true,"process_group_gone":true,"stdout":{"text":".                                                                        [100%]\n1 passed in 0.18s\n","total_bytes":98,"truncated":false},"stderr":{"text":"","total_bytes":0,"truncated":false},"argv_template":["<PYTHON>","-m","pytest","-p","no:cacheprovider","--noconftest","-o","addopts=","--rootdir=<DISPOSABLE>/work","-q","test_probe_pass.py"],"env_names":["HOME","LANG","LC_ALL","PATH","PYTEST_DISABLE_PLUGIN_AUTOLOAD","PYTHONDONTWRITEBYTECODE","PYTHONHASHSEED","PYTHONNOUSERSITE","PYTHONPATH","TMPDIR"],"elapsed_s":0.402,"temp_dir_removed":true,"memory":{"own_process_rss_bytes":48513024,"own_process_rss_source":"ps -o rss= (KiB converted to bytes)","own_process_peak_rss_bytes":48726016,"own_process_peak_rss_note":"RUSAGE_SELF ru_maxrss: lifetime peak of this server process.","child_maxrss_cumulative_bytes":38027264,"child_maxrss_note":"RUSAGE_CHILDREN ru_maxrss: cumulative maximum RSS over all reaped descendants of this server process since it started. It is NOT per-call and NOT an aggregate (summed or simultaneous) peak.","aggregate_peak_memory_measured":false,"aggregate_peak_memory_note":"Aggregate peak memory (server plus subprocesses) is not measured here; read it from the host dashboard/metrics."},"python_version":"3.12.16","constants":{"probe_timeout_s":5.0,"sleep_test_s":60,"sigterm_grace_s":2.0,"reap_wait_s":5.0,"output_cap_bytes_per_stream":8192,"max_concurrent_executions":1,"queue":false}}
+
+=== curl POST /probe/fail ===
+HTTP/1.1 200 OK
+date: Thu, 03 Dec 2026 14:16:14 GMT
+server: uvicorn
+content-length: 2114
+content-type: application/json
+vary: Origin
+
+{"probe":"fail","expected_outcome":"fail","outcome":"fail","as_expected":true,"exit_code":1,"timed_out":false,"termination":"not_needed","child_reaped":true,"process_group_gone":true,"stdout":{"text":"F                                                                        [100%]\n=================================== FAILURES ===================================\n_______________________________ test_probe_fail ________________________________\n\n    def test_probe_fail():\n>       assert 1 + 1 == 3\nE       assert (1 + 1) == 3\n\ntest_probe_fail.py:2: AssertionError\n=========================== short test summary info ============================\nFAILED <TMPDIR>/gp-probe-pujs6erf/work::test_probe_fail\n1 failed in 0.08s\n","total_bytes":580,"truncated":false},"stderr":{"text":"","total_bytes":0,"truncated":false},"argv_template":["<PYTHON>","-m","pytest","-p","no:cacheprovider","--noconftest","-o","addopts=","--rootdir=<DISPOSABLE>/work","-q","test_probe_fail.py"],"env_names":["HOME","LANG","LC_ALL","PATH","PYTEST_DISABLE_PLUGIN_AUTOLOAD","PYTHONDONTWRITEBYTECODE","PYTHONHASHSEED","PYTHONNOUSERSITE","PYTHONPATH","TMPDIR"],"elapsed_s":0.24,"temp_dir_removed":true,"memory":{"own_process_rss_bytes":45678592,"own_process_rss_source":"ps -o rss= (KiB converted to bytes)","own_process_peak_rss_bytes":48726016,"own_process_peak_rss_note":"RUSAGE_SELF ru_maxrss: lifetime peak of this server process.","child_maxrss_cumulative_bytes":38322176,"child_maxrss_note":"RUSAGE_CHILDREN ru_maxrss: cumulative maximum RSS over all reaped descendants of this server process since it started. It is NOT per-call and NOT an aggregate (summed or simultaneous) peak.","aggregate_peak_memory_measured":false,"aggregate_peak_memory_note":"Aggregate peak memory (server plus subprocesses) is not measured here; read it from the host dashboard/metrics."},"python_version":"3.12.16","constants":{"probe_timeout_s":5.0,"sleep_test_s":60,"sigterm_grace_s":2.0,"reap_wait_s":5.0,"output_cap_bytes_per_stream":8192,"max_concurrent_executions":1,"queue":false}}
+
+=== curl POST /probe/timeout ===
+HTTP/1.1 200 OK
+date: Thu, 03 Dec 2026 14:16:15 GMT
+server: uvicorn
+content-length: 1529
+content-type: application/json
+vary: Origin
+
+{"probe":"timeout","expected_outcome":"timeout","outcome":"timeout","as_expected":true,"exit_code":-15,"timed_out":true,"termination":"sigterm","child_reaped":true,"process_group_gone":true,"stdout":{"text":"","total_bytes":0,"truncated":false},"stderr":{"text":"","total_bytes":0,"truncated":false},"argv_template":["<PYTHON>","-m","pytest","-p","no:cacheprovider","--noconftest","-o","addopts=","--rootdir=<DISPOSABLE>/work","-q","test_probe_sleep.py"],"env_names":["HOME","LANG","LC_ALL","PATH","PYTEST_DISABLE_PLUGIN_AUTOLOAD","PYTHONDONTWRITEBYTECODE","PYTHONHASHSEED","PYTHONNOUSERSITE","PYTHONPATH","TMPDIR"],"elapsed_s":5.011,"temp_dir_removed":true,"memory":{"own_process_rss_bytes":26804224,"own_process_rss_source":"ps -o rss= (KiB converted to bytes)","own_process_peak_rss_bytes":48726016,"own_process_peak_rss_note":"RUSAGE_SELF ru_maxrss: lifetime peak of this server process.","child_maxrss_cumulative_bytes":38322176,"child_maxrss_note":"RUSAGE_CHILDREN ru_maxrss: cumulative maximum RSS over all reaped descendants of this server process since it started. It is NOT per-call and NOT an aggregate (summed or simultaneous) peak.","aggregate_peak_memory_measured":false,"aggregate_peak_memory_note":"Aggregate peak memory (server plus subprocesses) is not measured here; read it from the host dashboard/metrics."},"python_version":"3.12.16","constants":{"probe_timeout_s":5.0,"sleep_test_s":60,"sigterm_grace_s":2.0,"reap_wait_s":5.0,"output_cap_bytes_per_stream":8192,"max_concurrent_executions":1,"queue":false}}
+
+=== busy 409: POST /probe/pass while POST /probe/timeout is running ===
+HTTP/1.1 409 Conflict
+date: Thu, 03 Dec 2026 14:16:21 GMT
+server: uvicorn
+content-length: 27
+content-type: application/json
+vary: Origin
+
+{"detail":{"error":"busy"}}
+background timeout curl exit: 0
+
+=== CORS allowed origin (http://127.0.0.1:54763): plain GET /health ===
+HTTP/1.1 200 OK
+date: Thu, 03 Dec 2026 14:16:25 GMT
+server: uvicorn
+content-length: 28
+content-type: application/json
+access-control-allow-origin: http://127.0.0.1:54763
+vary: Origin
+
+{"status":"ok","busy":false}
+
+=== CORS allowed origin (http://127.0.0.1:54763): preflight OPTIONS /probe/pass ===
+HTTP/1.1 200 OK
+date: Thu, 03 Dec 2026 14:16:25 GMT
+server: uvicorn
+vary: Origin, Access-Control-Request-Method, Access-Control-Request-Headers, Access-Control-Request-Private-Network
+access-control-allow-methods: GET, POST, OPTIONS
+access-control-max-age: 600
+access-control-allow-headers: Accept, Accept-Language, Content-Language, Content-Type
+access-control-allow-origin: http://127.0.0.1:54763
+content-length: 2
+content-type: text/plain; charset=utf-8
+
+OK
+
+=== CORS unlisted origin (http://evil.example): plain GET /health ===
+HTTP/1.1 200 OK
+date: Thu, 03 Dec 2026 14:16:25 GMT
+server: uvicorn
+content-length: 28
+content-type: application/json
+vary: Origin
+
+{"status":"ok","busy":false}
+
+=== CORS unlisted origin (http://evil.example): preflight OPTIONS /probe/pass ===
+HTTP/1.1 400 Bad Request
+date: Thu, 03 Dec 2026 14:16:25 GMT
+server: uvicorn
+vary: Origin, Access-Control-Request-Method, Access-Control-Request-Headers, Access-Control-Request-Private-Network
+access-control-allow-methods: GET, POST, OPTIONS
+access-control-max-age: 600
+access-control-allow-headers: Accept, Accept-Language, Content-Language, Content-Type
+content-length: 22
+content-type: text/plain; charset=utf-8
+
+Disallowed CORS origin
+
+=== page helper under Node, each probe, against http://127.0.0.1:54762 (sends Origin: http://127.0.0.1:54763) ===
+GET /health
+HTTP status: 200
+status: ok
+busy: false
+Round trip (client-measured): 49 ms
+
+GET /probe/info
+HTTP status: 200
+Python version: 3.12.16
+Platform: macOS-27.2.1-arm64-arm-64bit
+CORS allowed origins (server): ["http://127.0.0.1:54763"]
+Probes: ["fail","pass","timeout"]
+Server process RSS now (bytes): 28590080
+Server process RSS source: ps -o rss= (KiB converted to bytes)
+Server process peak RSS, lifetime (bytes): 48726016
+Child max RSS, cumulative since server start (bytes; not per-call, not an aggregate): 38322176
+Aggregate peak memory measured: false
+Round trip (client-measured): 6 ms
+
+POST /probe/pass
+HTTP status: 200
+Outcome: pass
+Expected outcome: pass
+As expected: true
+Exit code: 0
+Timed out: false
+Termination: not_needed
+Elapsed (server-measured, s): 0.238
+Temp dir removed: true
+Child reaped: true
+Process group gone: true
+Python version: 3.12.16
+Server process RSS now (bytes): 29802496
+Server process RSS source: ps -o rss= (KiB converted to bytes)
+Server process peak RSS, lifetime (bytes): 48726016
+Child max RSS, cumulative since server start (bytes; not per-call, not an aggregate): 38322176
+Aggregate peak memory measured: false
+Round trip (client-measured): 244 ms
+
+POST /probe/fail
+HTTP status: 200
+Outcome: fail
+Expected outcome: fail
+As expected: true
+Exit code: 1
+Timed out: false
+Termination: not_needed
+Elapsed (server-measured, s): 0.239
+Temp dir removed: true
+Child reaped: true
+Process group gone: true
+Python version: 3.12.16
+Server process RSS now (bytes): 29818880
+Server process RSS source: ps -o rss= (KiB converted to bytes)
+Server process peak RSS, lifetime (bytes): 48726016
+Child max RSS, cumulative since server start (bytes; not per-call, not an aggregate): 38322176
+Aggregate peak memory measured: false
+Round trip (client-measured): 248 ms
+
+POST /probe/timeout
+HTTP status: 200
+Outcome: timeout
+Expected outcome: timeout
+As expected: true
+Exit code: -15
+Timed out: true
+Termination: sigterm
+Elapsed (server-measured, s): 5.009
+Temp dir removed: true
+Child reaped: true
+Process group gone: true
+Python version: 3.12.16
+Server process RSS now (bytes): 29769728
+Server process RSS source: ps -o rss= (KiB converted to bytes)
+Server process peak RSS, lifetime (bytes): 48726016
+Child max RSS, cumulative since server start (bytes; not per-call, not an aggregate): 38322176
+Aggregate peak memory measured: false
+Round trip (client-measured): 5019 ms
+
+--- unset base URL ---
+GET /health
+NOT CONFIGURED: VITE_API_BASE_URL was not set when this page was built.
+
+--- unreachable backend (127.0.0.1:1) ---
+GET /health
+RESULT: backend unreachable, network error, or CORS failure
+Error: TypeError: fetch failed
+A browser reports a blocked cross-origin request and a down server the same way. Check that the backend is running, the URL is correct, and the page origin is in GHOSTPROOF_ALLOWED_ORIGINS.
+Elapsed until failure (client-measured): 0 ms
+
+=== busy 409 through the page helper (probeClient.ts) while a timeout probe runs ===
+POST /probe/pass
+HTTP status: 409
+RESULT: busy (409). Another probe is running; nothing was queued. Try again.
+Unrecognized body:
+{"detail":{"error":"busy"}}
+Round trip (client-measured): 24 ms
+background timeout curl exit: 0
+
+=== END OF CAPTURE (complete) ===
