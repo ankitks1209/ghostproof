@@ -32,6 +32,8 @@ jobs:
         run: python -m ghostproof.cli compare evidence/recorded/payment_retry.json report.json
       - name: Fixture_Snapshot and bundled copies are not stale
         run: python scripts/check_snapshot_fresh.py
+      - name: Verification matrix is current
+        run: python scripts/build_verification_matrix.py --check
       - name: Generated contracts are not stale
         run: |
           python scripts/export_report_schema.py
