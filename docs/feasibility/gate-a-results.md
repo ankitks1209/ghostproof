@@ -1,8 +1,8 @@
 # Gate A results (hosted)
 
-Compiled from genuine hosted evidence only. Nothing here is invented. **This file is not a Gate A decision.** The Decision section is left for the human. Results describe one deployment on the dates shown and are not benchmarks.
+Compiled from genuine hosted evidence only. Nothing here is invented. The Gate A decision in the Decision section was made by the human, not by an agent. Results describe one deployment on the dates shown and are not benchmarks.
 
-Result vocabulary: **PASS** (criterion met by recorded evidence), **FAIL**, **UNVERIFIED** (the evidence needed was not collected or cannot be confirmed from the repo). PASS here means "evidence meets the written criterion", pending the human's independent verification.
+Result vocabulary: **PASS** (criterion met by recorded evidence), **FAIL**, **UNVERIFIED** (the evidence needed was not collected or cannot be confirmed from the repo). Rows A9 and A10 were UNVERIFIED in the first compilation (agent commit `c7b8737`) and were closed by the human-verified evidence added below.
 
 ## Evidence classes
 
@@ -10,6 +10,7 @@ Result vocabulary: **PASS** (criterion met by recorded evidence), **FAIL**, **UN
 |---|---|---|
 | **Automated** | Raw responses fetched with `curl` by the agent on 2026-12-04 between 10:32:44Z and 10:33:12Z, one bounded sequence. Sanitized (provider routing headers removed, bodies unmodified). | `docs/feasibility/hosted-evidence-5733f84/*.txt` |
 | **Human-observed (current)** | `GET /probe/info` reading reported by the human, timestamp 2026-12-04T10:28:11.020537+00:00, after the instrumented deployment. Raw response not stored. | This file, below |
+| **Human-verified (closure)** | Browser CORS check, deployment revision confirmation and billing verification reported by the human on 2026-12-04. Screenshots and dashboards are not stored in the repo. | This file, below |
 | **Human-observed (historical)** | Browser screenshots about 02:21 to 02:22 IST on 2026-12-04 (about 20:51 to 20:52 UTC on 2026-12-03), revision `d09085a`. Screenshots not in the repo. | `docs/feasibility/gate-a-hosted-observations-d09085a.md` |
 
 ## Deployment under test
@@ -18,10 +19,10 @@ Result vocabulary: **PASS** (criterion met by recorded evidence), **FAIL**, **UN
 |---|---|
 | Render URL (`$RENDER`) | https://ghostproof-backend-rhmi.onrender.com |
 | Cloudflare Pages URL (`$PAGES`) | https://ghostproof.pages.dev |
-| Git revision deployed (Backend, current run) | `5733f84` (`5733f847d612b4bdd0dd2a835637bcf45a35d85e`), **as stated by the human. The probe API does not expose its revision, so the agent could not verify it.** The responses prove only that code containing the cgroup instrumentation (`5d14779` or later) was running. `5733f84` differs from `5d14779` by documentation only. |
+| Git revision deployed (Backend, current run) | `5733f84` (`5733f847d612b4bdd0dd2a835637bcf45a35d85e`). **Human-verified:** the Render dashboard confirms `5733f84` is live; the deployment succeeded in 50.4 s on 2026-12-04. The probe API does not expose its revision, so the agent could not verify it independently. The automated responses are consistent with it (cgroup instrumentation present). |
 | Git revision deployed (earlier historical observations) | `d09085abfd4a3ae647f89bab75303fdd7c52fd7c` |
-| Frontend revision | Not recorded. Unchanged by the instrumentation commits (no frontend files changed). |
-| Run date and time (UTC) | 2026-12-04, 10:28:11Z (human `/probe/info`), 10:32:44Z to 10:33:12Z (automated sequence) |
+| Frontend revision | `5733f84` on `main`, **human-verified** on the Cloudflare Pages production deployment. |
+| Run date and time (UTC) | 2026-12-04, 10:28:11Z (human `/probe/info`), 10:32:44Z to 10:33:12Z (automated sequence), about 10:57Z (human browser check, 16:27 IST) |
 | Person who ran it | Human: observation of `/probe/info` and the earlier browser run. Automated sequence: agent, on the human's instruction. |
 
 ## Results
@@ -36,10 +37,10 @@ Result vocabulary: **PASS** (criterion met by recorded evidence), **FAIL**, **UN
 | A6 | Execution timeout enforcement (includes 409 busy check) | 5 | PASS | Timeout: `outcome` timeout, `exit_code` -15, `termination` sigterm, `child_reaped` true, `process_group_gone` true, `as_expected` true, `elapsed_s` 5.011 (under 10). Concurrency: first `POST /probe/timeout` finished `timeout` with `elapsed_s` 5.01; a `POST /probe/pass` sent about 1.5 s later returned 409 `{"detail":{"error":"busy"}}`; `GET /health` afterwards: `busy` false; a later request ran normally. | 2026-12-04 | `05_timeout.txt`, `06_conc_first.txt`, `06_conc_second.txt`, `07_health_after.txt` | Slot recovery is shown by `busy` false after the run. The slot was reused by the earlier sequential probes. |
 | A7 | Temp-dir creation and cleanup | 6 | PASS | `temp_dir_removed` true on pass, fail and timeout; `process_group_gone` true on all three | 2026-12-04 | `03`, `04`, `05` | Render Free has no shell. These flags are the available evidence. |
 | A8 | Peak memory and elapsed time | 7 | PASS (by the amended criterion, Requirement 19.5) | Verified cgroup v2 lifetime peak `memory.peak` 90,185,728 bytes (after the fail and timeout probes), below 450,000,000. `a8.evidence_sufficient` true on pass, fail and timeout. Server and subprocess both verified in the cgroup. `oom_kill` 0, all event counters 0. `memory.max` 536,870,912. Elapsed: 4.293 s, 3.9 s, 5.011 s. | 2026-12-04 | `03`, `04`, `05`, `06_conc_first` | See "Memory detail" for labels and limits. Render dashboard source is unavailable on the Free plan. `aggregate_peak_memory_measured` stays false (legacy field). |
-| A9 | CORS (allowed and disallowed origin) | 8, 10 | UNVERIFIED | curl parts match the criterion: allowed simple `access-control-allow-origin: https://ghostproof.pages.dev`; allowed preflight 200 with that origin and methods `GET, POST, OPTIONS`; disallowed simple: no `access-control-allow-origin`; disallowed preflight 400, no `access-control-allow-origin`. | 2026-12-04 | `08` to `11` | The criterion also requires that the browser console shows no CORS errors. Nobody reported the console state. The browser calls from the Pages origin succeeded (historical), which suggests no CORS block, but that is not the recorded check. Human: confirm the console was clean. |
-| A10 | Zero-cost eligibility | 11 | UNVERIFIED | Render dashboard confirmed 512 MB limit and a Free plan restricted from application metrics (human). | 2026-12-04 | none stored | Not collected: no payment method on Render and Cloudflare, Cloudflare Free plan and no paid add-ons, Render single service with no add-ons. |
+| A9 | CORS (allowed and disallowed origin) | 8, 10 | PASS | curl (automated): allowed simple `access-control-allow-origin: https://ghostproof.pages.dev`; allowed preflight 200 with that origin and methods `GET, POST, OPTIONS`; disallowed simple: no `access-control-allow-origin`; disallowed preflight 400, no `access-control-allow-origin`. Browser (human-verified): Chrome Incognito from `https://ghostproof.pages.dev`, about 16:27 IST: `GET /health` 200 `status` ok `busy` false, round trip 1105 ms; `POST /probe/pass` 200, exit 0, as expected, server `elapsed_s` 3.832, round trip 4187 ms, temp dir removed, child reaped, process group gone. No CORS errors in the developer console. | 2026-12-04 | `08` to `11` (automated); browser check is human-reported, no stored file | Earlier `ERR_BLOCKED_BY_CLIENT` errors in a normal browser profile did not reproduce in Incognito. **The client-side cause is unconfirmed** (a browser extension or content blocker is likely but not established). They are not CORS errors and do not change this row. |
+| A10 | Zero-cost eligibility | 11 | PASS | Human-verified billing check: Render Free compute; no paid Render add-ons or disks; no Render payment method on file; Cloudflare Free plan; no paid Cloudflare resources for GhostProof; no Cloudflare payment method on file. | 2026-12-04 | human-reported, no stored file | Dashboards were checked by the human. The agent has no access to either account. |
 
-Summary: PASS A1 to A8. UNVERIFIED A9 (browser console) and A10 (account checks). No FAIL.
+Summary: PASS A1 to A10. No FAIL, no UNVERIFIED.
 
 ## Memory detail (row A8)
 
@@ -79,10 +80,10 @@ Labels follow `gate-a.md` step 7. `lifetime_peak` is the high-water mark of the 
 | Allowed origin: preflight status and headers | 200; allow-origin `https://ghostproof.pages.dev`; allow-methods `GET, POST, OPTIONS`; max-age 600 | step 8 | `09` |
 | Disallowed origin: `access-control-allow-origin` (simple), expected absent | Absent | step 8 | `10` |
 | Disallowed origin: preflight status, expected 400 | 400, body "Disallowed CORS origin", no allow-origin | step 8 | `11` |
-| Browser console CORS errors (none expected), browser and version | Not recorded | step 10 | none |
+| Browser console CORS errors (none expected), browser and version | None observed; Chrome Incognito (version not recorded) | step 10 | human-reported |
 | Observed first-request latency after idle (optional, observed only, not a hibernation test) | Not measured. The service was already awake. | step 1 | none |
-| Render plan, payment method on file, paid add-ons | Free plan (human). Payment method and add-ons not recorded. | Render dashboard | none |
-| Cloudflare plan, payment method on file, paid add-ons | Not recorded | Cloudflare dashboard | none |
+| Render plan, payment method on file, paid add-ons | Free compute; no payment method; no paid add-ons or disks (human-verified) | Render dashboard | human-reported |
+| Cloudflare plan, payment method on file, paid add-ons | Free plan; no payment method; no paid resources for GhostProof (human-verified) | Cloudflare dashboard | human-reported |
 
 Other observations: the `HEAD` response from `$PAGES` carries `access-control-allow-origin: *`. That is the Cloudflare Pages static host, not the Backend. The Backend responses showed no `*` origin.
 
@@ -90,9 +91,9 @@ Other observations: the `HEAD` response from `$PAGES` carries `access-control-al
 
 | Field | Value |
 |---|---|
-| Gate A outcome (PASS / FAIL) | |
-| Decided by (human) | |
-| Date | |
-| Independent verification of hosted execution done | |
-| If FAIL: affected work stopped and deployment decision requested (Requirement 19.8) | |
-| Notes | Left blank on purpose. Open items before a PASS: A9 browser console check, A10 account checks, confirmation that the deployed revision is `5733f84`. |
+| Gate A outcome (PASS / FAIL) | **PASS** (all ten criteria satisfied) |
+| Decided by (human) | The project owner (human), by written approval to the agent |
+| Date | 2026-12-04 |
+| Independent verification of hosted execution done | Yes, by the human: browser CORS check, Render and Cloudflare deployment revision check, billing check, and review of the `/probe/info` reading. |
+| If FAIL: affected work stopped and deployment decision requested (Requirement 19.8) | Not applicable |
+| Notes | The agent compiled the evidence and did not decide. Row A8 passes under the amended Requirement 19.5 (cgroup lifetime peak 90,185,728 bytes below 450,000,000 with verified containment). The Render dashboard peak was unavailable on the Free plan. Evidence is single-deployment measurement, not benchmarks. |

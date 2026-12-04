@@ -90,9 +90,10 @@ All times are IST. These are proposed planning targets, not commitments.
     - Depends: 1.2.
     - _Requirements: 19.2_
 
-- [ ] 2. Checkpoint — Execute Gate A [HUMAN]
+- [x] 2. Checkpoint — Execute Gate A [HUMAN]
   - A human deploys the probe to Render Free and the probe page to Cloudflare Pages, runs `docs/feasibility/gate-a.md`, and records measured values in `docs/feasibility/gate-a-results.md`.
   - Done when: every row has pass or fail and a measured value.
+  - Closed 2026-12-04: the human recorded Gate A as PASS (all ten rows) in `docs/feasibility/gate-a-results.md`, on Backend and Frontend revision `5733f84`. Row A8 used the cgroup evidence accepted by the amended Requirement 19.5.
   - Stop: if any item fails, stop all affected implementation work and request a human deployment decision before continuing (Requirement 19.8). Engine work that does not depend on the failed item (tasks 3–11) may continue only if the human approves.
   - Ensure all tests pass, ask the user if questions arise.
   - _Requirements: 19.1, 19.2, 19.8, 19.10_
