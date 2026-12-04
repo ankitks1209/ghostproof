@@ -26,3 +26,27 @@ Changing CC-1, the production file, or either test file after this freeze is a n
 ## Requirement 21 targets
 
 Targets, not results. The measured Report decides. Demonstration tests assert them only against the real runner output, and a missed target means the fixture is revised through human review, never that a Report is altered.
+
+## Task 11.2: measured reference experiment (human-approved)
+
+The project owner (human) reviewed and approved the fixture and the measured reference experiment on 2026-12-04. The Report was produced by the official runner at revision `4e59e35783de4935abc4e9906d50b0edc981ff0f`, with no change to engine, fixture or contract files since.
+
+| Item | Value |
+|---|---|
+| `evidence/recorded/payment_retry.json` SHA-256 (file bytes) | `5b5f35c71da9101d6ddb77413619c0b13f7ddc08d2039f153661f1b82e22ffdb` |
+| `evidence/recorded/payment_retry.snapshot.json` SHA-256 (file bytes) | `377b2568688e493d097b4a677946ec5f60909cc9763332a0ef3a4d7397610218` |
+| Evidence_Hash | `31c51b18b3f4172d98e1a1aed332df079a9b56c4276609a756e42c5077cd1ecb` |
+| Evidence_Source / run status / finished_at | `recorded` / `completed` / `2026-12-04T12:10:13Z` |
+
+Measured results, all baselines `PASS`, zero discarded mutants:
+
+| Scenario | Requirement | KILLED | SURVIVED | CC-1 |
+|---|---|---|---|---|
+| weak | PAY-001 | 2 | 2 | n/a |
+| weak | PAY-003 | 1 | 1 | SURVIVED |
+| improved | PAY-001 | 4 | 0 | n/a |
+| improved | PAY-003 | 2 | 0 | KILLED |
+
+Requirement 21.1 to 21.3 hold. The three generated mutants that survive weak and are killed by improved are `500 < error.status < 600`, `500 <= error.status <= 600` and `attempt > self.max_attempts`.
+
+Reminder: CC-1 was not a blind experiment (see the disclosure above). The Report is measured evidence and is never edited to meet a target. The committed files are exact bytes. A test pins their digests, so any change is detected. A new Fixture revision needs a new human-reviewed recording.

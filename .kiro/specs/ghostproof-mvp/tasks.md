@@ -323,7 +323,7 @@ All times are IST. These are proposed planning targets, not commitments.
     - Depends: 10.1.
     - _Requirements: 12.2, 12.3, 13.3, 13.6_
 
-- [ ] 11. Run the real weak-versus-improved experiment
+- [x] 11. Run the real weak-versus-improved experiment
   - [x] 11.1 Add the reproducibility test and recorded-report script
     - **Property 26: Evidence_Hash reproducibility of the bundled Fixture**
     - **Validates: Requirements 11.7**
@@ -333,10 +333,11 @@ All times are IST. These are proposed planning targets, not commitments.
     - Evidence: compare output, Report summary (Baseline_Outcomes, per-requirement counts, the comparison lists, CC-1 outcomes), and the measured local duration.
     - _Requirements: 11.7, 11.10, 18.1, 18.12, 18.13_
 
-  - [ ] 11.2 Checkpoint — Human review of the experiment [HUMAN]
+  - [x] 11.2 Checkpoint — Human review of the experiment [HUMAN]
     - A human reviews the fixture and the measured Report against Requirement 21: baseline `PASS` for every non-empty Claim; at least one generated Mutant `SURVIVED` in `weak` and `KILLED` in `improved`; CC-1 `SURVIVED` in `weak` and `KILLED` in `improved`.
     - Stop: if a target is missed, revise the Fixture through human review and rerun. Never alter a measured Report.
     - Done when: the human approves and the Recorded_Report is committed.
+    - Closed 2026-12-04: the human approved the fixture and the measured Report (revision `4e59e35`). The Recorded_Report and Fixture_Snapshot are committed under `evidence/recorded/` with pinned digests (`docs/fixtures/payment_retry.md`). CC-1 is disclosed as not a blind experiment.
     - Ensure all tests pass, ask the user if questions arise.
     - _Requirements: 21.1, 21.2, 21.3_
 
