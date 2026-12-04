@@ -76,6 +76,7 @@ The public API and the local MVP CLI accept only bundled Fixture_IDs. Fixture in
 - **Release_Provenance**: The Run_Metadata fields that identify the release and environment that produced a Report: the Evaluated_Source_Revision, full Python version, operating system, execution environment label, and deployment metadata. Release_Provenance is kept separate from the Comparable_Inputs in the Evidence_Payload.
 - **Evidence_Source**: A Run_Metadata field with the value `live` (produced by the current Backend process for a Visitor's Run) or `recorded` (a committed Report produced earlier).
 - **Recorded_Report**: A Report committed to the repository and bundled with the Frontend as static evidence, with Evidence_Source `recorded`.
+- **Fixture_Snapshot**: A JSON document generated with a Recorded_Report that carries the exact text of the Fixture_Manifest and of every Allowed_File of the reviewed Fixture, with the Fixture_ID, the Evaluated_Source_Revision, and the Manifest_Digest, File_Digests, and Production_Code_Digest, so the Frontend can show fixture source next to a Report. A Fixture_Snapshot is verified against the Report by digest comparison. It is an integrity aid and does not establish authenticity.
 - **Limitations_Statement**: Fixed text in each Report and in the Frontend stating that GhostProof measures fault detection by the claimed tests, does not prove correctness or complete requirement satisfaction, does not infer line coverage, does not classify equivalent mutants, reports one synthetic experiment, and that integrity checks and evidence hashes detect changes relative to reviewed inputs without establishing authenticity.
 - **Execution_Timeout**: The maximum wall-clock time for one Execution. Provisional value: 30 seconds.
 - **Run_Deadline**: The maximum wall-clock time for one Run, enforced by the Verification_Engine for CLI and Backend Runs. Provisional value: 10 minutes, to be replaced by the bounded maximum measured in Feasibility_Gate_B.
@@ -177,6 +178,8 @@ The public API and the local MVP CLI accept only bundled Fixture_IDs. Fixture in
 3. THE Report SHALL present Controlled_Challenge results in a section separate from generated Mutant results, labeled "predeclared controlled challenge".
 4. THE Verification_Engine SHALL exclude Controlled_Challenge outcomes from every Adequacy_Ratio and from every generated-Mutant Outcome count.
 5. IF applying the Controlled_Challenge source modification to the Production_Code fails, THEN THE Verification_Engine SHALL record `INFRASTRUCTURE_ERROR` for the Controlled_Challenge with the reason.
+6. THE Controlled_Challenge CC-1 SHALL be a distinct predeclared modification that does not produce the same mutated Production_Code bytes as any generated Mutant in the Planned_Mutant_Inventory, and the Verification_Engine SHALL fail the Fixture review check with the reason "challenge duplicates a generated mutant" if it does.
+7. THE human reviewer SHALL review and freeze CC-1 before any test asserting the acceptance targets of Requirement 21 is written, and a later change to CC-1 SHALL be a new human-reviewed Fixture revision.
 
 ### Requirement 7: Baseline Validation
 
@@ -232,6 +235,7 @@ The public API and the local MVP CLI accept only bundled Fixture_IDs. Fixture in
 14. IF one Claim node ID fails the call phase and the same or another node ID errors in teardown, THEN THE Outcome_Classifier SHALL record `TEST_ERROR`.
 15. IF one Claim node ID fails the call phase and another Claim node ID is skipped, THEN THE Outcome_Classifier SHALL record `INCOMPLETE_EXECUTION`.
 16. THE Outcome_Classifier SHALL record Baseline_Outcomes only from the Baseline_Outcome value set and Mutant and Controlled_Challenge Outcomes only from the Outcome value set.
+17. THE Mutation_Engine SHALL retain mutations of loop and branch predicates, including those that can end a loop early or never, THE Outcome_Classifier SHALL classify an Execution that the Test_Runner terminates at the Execution_Timeout as `TIMEOUT`, and THE Verification_Engine SHALL NOT remove, hide, or reclassify an unfavourable Outcome.
 
 ### Requirement 10: Requirement Evidence and Adequacy Ratio
 
@@ -264,7 +268,7 @@ The public API and the local MVP CLI accept only bundled Fixture_IDs. Fixture in
 4. WHEN a valid Canonical_JSON Report document is provided, THE Report_Serializer SHALL parse the document into a Report object.
 5. IF a Report document is malformed, omits a required field, contains an unknown field or a duplicate object key, or has an Evidence_Hash that differs from the digest recomputed from its Evidence_Payload, THEN THE Report_Serializer SHALL return an error naming the field and the reason.
 6. FOR ALL valid Report objects, serializing, parsing, and serializing again SHALL produce byte-identical Canonical_JSON (round-trip property).
-7. WHEN the bundled reviewed Fixture is run twice with identical Comparable_Inputs and neither Report contains a `TIMEOUT`, `INFRASTRUCTURE_ERROR`, or `NOT_RUN` Outcome or an `UNSTABLE_BASELINE` or `NOT_RUN` Baseline_Outcome, THE two Reports SHALL have byte-identical Evidence_Payloads and equal Evidence_Hashes. This reproducibility is tested for the bundled Fixture by the CLI, the CI_Workflow, and Feasibility_Gate_B, and is not claimed for other inputs.
+7. WHEN the bundled reviewed Fixture is run twice with identical Comparable_Inputs and neither Report contains a `TIMEOUT`, `INFRASTRUCTURE_ERROR`, or `NOT_RUN` Outcome or an `UNSTABLE_BASELINE` or `NOT_RUN` Baseline_Outcome, THE two Reports SHALL have byte-identical Evidence_Payloads and equal Evidence_Hashes. This reproducibility is tested for the bundled Fixture by the CLI, the CI_Workflow, and Feasibility_Gate_B, and is not claimed for other inputs. A Recorded_Report that contains a `TIMEOUT` Outcome is outside this reproducibility claim. The CI_Workflow SHALL still perform the comparison and report the result.
 8. THE Report_Serializer SHALL place Run identifiers, timestamps, execution durations, temporary paths, Evidence_Source, execution environment labels, the Evaluated_Source_Revision, and deployment metadata only in the Run_Metadata section.
 9. WHEN the Verification_Engine adds error text from an Execution to the Evidence_Payload, THE Verification_Engine SHALL replace every Disposable_Copy path in that text with a fixed placeholder.
 10. THE Run_Metadata SHALL record the Evaluated_Source_Revision, and a committed Recorded_Report SHALL record the revision that was evaluated rather than the commit that contains the Recorded_Report.
@@ -344,7 +348,7 @@ The public API and the local MVP CLI accept only bundled Fixture_IDs. Fixture in
 1. THE Backend SHALL expose only these operations: `GET /api/v1/health`, `GET /api/v1/fixtures`, `GET /api/v1/fixtures/{fixture_id}`, `POST /api/v1/runs`, `GET /api/v1/runs/{run_id}`, and `GET /api/v1/runs/{run_id}/report`.
 2. WHEN a client requests `GET /api/v1/health`, THE Backend SHALL return HTTP 200 with the GhostProof version and the Evaluated_Source_Revision of the deployed release.
 3. WHEN a client requests `GET /api/v1/fixtures`, THE Backend SHALL return each Fixture's Fixture_ID, title, description, and Fixture_Requirement identifiers, sorted by Fixture_ID.
-4. WHEN a client requests `GET /api/v1/fixtures/{fixture_id}` for a bundled Fixture_ID, THE Backend SHALL return the Fixture_Requirements, Symbol_Associations, Controlled_Challenge description, and the source text of the Production_Code and of each Scenario's test files.
+4. WHEN a client requests `GET /api/v1/fixtures/{fixture_id}` for a bundled Fixture_ID, THE Backend SHALL return the Fixture_Requirements, Symbol_Associations, Controlled_Challenge description, and the source text of the Production_Code and of each Scenario's test files, byte-exact: decoding the returned representation SHALL yield exactly the bundled file bytes, with original line endings, Unicode text, and the presence or absence of a trailing newline unchanged.
 5. WHEN a client requests `GET /api/v1/runs/{run_id}/report` for a Run with status `completed` or a `failed` Run that has a Report, THE Backend SHALL return the Canonical_JSON Report with Evidence_Source `live` as a downloadable `application/json` document.
 6. IF any API request fails, THEN THE Backend SHALL return a JSON error body containing a machine-readable error code and a human-readable message.
 7. THE Backend SHALL publish its API contract as an OpenAPI document generated from the FastAPI application and committed to the repository, and the deployed Backend SHALL serve no documentation or schema route beyond the operations in criterion 1.
@@ -391,6 +395,10 @@ The public API and the local MVP CLI accept only bundled Fixture_IDs. Fixture in
 9. IF a Run is marked `failed` with the reason "run deadline exceeded", THEN THE Frontend SHALL display a timeout state with the reason.
 10. WHEN the Frontend displays a Report containing any Incomplete_Analysis, THE Frontend SHALL display an incomplete-result state identifying each affected Scenario and Fixture_Requirement.
 11. IF the Backend returns an HTTP 4xx or 5xx response, THEN THE Frontend SHALL display the HTTP status and the error message from the response body.
+12. THE Frontend SHALL import a Report and a Fixture_Snapshot as raw text using strict UTF-8 decoding, and SHALL keep the exact source text and line endings of every Fixture_Snapshot file unchanged for verification.
+13. THE Frontend SHALL accept a Fixture_Snapshot as verified fixture context for a Report only if all of the following hold: the Fixture_ID and the Evaluated_Source_Revision equal those of the Report; the Manifest_Digest, every File_Digest, and the Production_Code_Digest recomputed from the snapshot text equal the values in the Report's Comparable_Inputs; every path is a relative path inside the Fixture_Root with no `..` segment, absolute path, backslash, or duplicate; the snapshot JSON has no duplicate object key and no unknown or missing field; and the set of files equals the manifest's Allowed_Files with none unexpected or missing.
+14. IF Fixture_Snapshot validation fails, THEN THE Frontend SHALL withhold all fixture context, show the failed check, and SHALL still display an otherwise valid Report.
+15. THE Frontend and the project documentation SHALL NOT describe a verified Fixture_Snapshot as proof of authenticity.
 
 ### Requirement 19: Deployment Feasibility Gates
 

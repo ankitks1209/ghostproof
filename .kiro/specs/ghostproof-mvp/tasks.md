@@ -178,8 +178,9 @@ All times are IST. These are proposed planning targets, not commitments.
     - Scope: `ghostproof/fixtures/payment_retry/` with `payment/retry.py` (new synthetic code containing comparisons, `and`/`or`, `not`, and `if` predicates inside the associated symbols), `tests_weak/test_retry.py` (happy-path tests that leave the attempt-limit boundary untested), `tests_improved/test_retry.py` (adds boundary and transient-versus-permanent tests), both marked with `@pytest.mark.req(...)`; `ghostproof-fixture.json` with requirements, Symbol_Associations, CC-1 off-by-one challenge, Allowed_Files, File_Digests; `scripts/compute_fixture_digests.py` that prints digests for human review (it does not edit the manifest silently). Tests may not use `conftest.py`.
     - Done when: the registry loads exactly one Fixture, `payment_retry`, with no exclusions; both suites pass on unmodified code with plain pytest.
     - Evidence: registry load output and pytest output.
-    - Stop: the fixture content requires human review before the Recorded_Report is committed (task 11.2).
-    - _Requirements: 1.7, 2.1, 2.2, 6.1, 21.1–21.3_
+    - CC-1 (6.6, 6.7): declare a distinct predeclared Controlled_Challenge that no generated Mutant reproduces (for example a changed default constant, not a comparison, connector, or negation replacement), verified by a test that compares CC-1 bytes with every generated Mutant's bytes. The human reviews and freezes CC-1 before any Requirement 21 demonstration test is written.
+    - Stop: mandatory human review of CC-1 and the fixture content before demonstration tests are written and before the Recorded_Report is committed (task 11.2).
+    - _Requirements: 1.7, 2.1, 2.2, 6.1, 6.6, 6.7, 21.1–21.3_
 
   - [ ]* 5.3 Write registry table tests
     - **Property 1: Allowed_Files bidirectional membership** — **Validates: Requirements 1.2, 2.6**
@@ -201,7 +202,7 @@ All times are IST. These are proposed planning targets, not commitments.
   - [ ] 6.2 Implement scope, ownership, ordering, Mutant_IDs, discards, and diffs
     - Objective: one deterministic, test-independent Planned_Mutant_Inventory.
     - Depends: 6.1.
-    - Scope: in `mutation.py`: eligible regions (function bodies, excluding decorators, defaults, annotations), covering set, innermost owner, union of requirements; one Mutant per location and logical operation; sort key (file, start byte, end byte, operator index, family, normalized replacement); Mutant_ID `m1-<sha256(Canonical_JSON([...]))>`; uniqueness check failing with `mutant_id_collision`; discard records and counts (`no_op`, `unlocatable_operator`, `structure_mismatch`); per-Mutant source SHA-256 and diff record; `generate(fixture) -> Inventory` taking only Production_Code and Symbol_Associations as input.
+    - Scope: in `mutation.py`: eligible regions (function bodies, excluding decorators, defaults, annotations), covering set, innermost owner, union of requirements; one Mutant per location and logical operation; sort key (file, start byte, end byte, operator index, family, normalized replacement); Mutant_ID `m1-<sha256(Canonical_JSON([...]))>`; uniqueness check failing with `mutant_id_collision`; discard records and counts (`no_op`, `unlocatable_operator`, `structure_mismatch`); per-Mutant `mutant_source_sha256` (SHA-256 of the exact bytes of the complete mutated file, K2) and diff record, with a test that rebuilds the file from the original bytes and the splice and compares the hash; `generate(fixture) -> Inventory` taking only Production_Code and Symbol_Associations as input.
     - Done when: generating twice for the bundled Fixture yields identical inventories and the bundled files are byte-identical afterward.
     - Evidence: unit test output plus inventory size printed for the bundled Fixture.
     - _Requirements: 5.2–5.5, 5.8, 5.10, 5.13–5.15, 2.4, 2.5_
@@ -277,7 +278,7 @@ All times are IST. These are proposed planning targets, not commitments.
   - [ ] 9.2 Implement the Report model and Report_Serializer
     - Objective: canonical, hash-verified, invariant-checked Reports.
     - Depends: 9.1.
-    - Scope: `ghostproof/engine/report.py`: dataclasses from the design; serialize to Canonical_JSON; Evidence_Hash outside the payload; strict parse (unknown and missing fields at every level, duplicate keys, `evidence_hash_mismatch`, all accounting invariants) with field-path errors; 5 MiB `report_too_large` cap; `contracts/report.schema.json`.
+    - Scope: `ghostproof/engine/report.py`: dataclasses from the design; serialize to Canonical_JSON; Evidence_Hash outside the payload; strict parse (unknown and missing fields at every level, duplicate keys, `evidence_hash_mismatch`, all accounting invariants) with field-path errors; 5 MiB `report_too_large` cap; `contracts/report.schema.json` using `mutant_source_sha256` and `controlled_challenges[].source_sha256`, both defined as the SHA-256 of the exact bytes of the complete mutated or modified file (K2).
     - Done when: a synthetic Report serializes, parses, and serializes byte-identically; an edited payload is rejected.
     - Evidence: unit test output.
     - _Requirements: 11.1–11.6, 11.8_
@@ -326,10 +327,10 @@ All times are IST. These are proposed planning targets, not commitments.
     - **Property 26: Evidence_Hash reproducibility of the bundled Fixture**
     - **Validates: Requirements 11.7**
     - Depends: 10.1.
-    - Scope: `tests/test_reproducibility.py` runs the bundled Fixture twice through the CLI and asserts `compare` prints `identical` when the reproducibility preconditions hold. `scripts/record_reference_report.py` runs the CLI, sets Evidence_Source `recorded` and the evaluated source revision, and writes `evidence/recorded/payment_retry.json` plus a copy for the Frontend bundle path `frontend/src/recorded/payment_retry.json`.
+    - Scope: `tests/test_reproducibility.py` runs the bundled Fixture twice through the CLI and asserts `compare` prints `identical` when the reproducibility preconditions hold. `scripts/record_reference_report.py` runs the CLI, sets Evidence_Source `recorded` and the evaluated source revision, and writes `evidence/recorded/payment_retry.json` plus a copy for the Frontend bundle path `frontend/src/recorded/payment_retry.json`, and generates the Fixture_Snapshot `evidence/recorded/payment_retry.snapshot.json` with a copy at `frontend/src/recorded/payment_retry.snapshot.json` (K1; exact source text and line endings, digests equal to the Report's Comparable_Inputs). A test asserts the snapshot matches the bundled Fixture bytes.
     - Done when: two local Runs compare `identical`; the recorded file parses.
     - Evidence: compare output, Report summary (Baseline_Outcomes, per-requirement counts, the comparison lists, CC-1 outcomes), and the measured local duration.
-    - _Requirements: 11.7, 11.10, 18.1_
+    - _Requirements: 11.7, 11.10, 18.1, 18.12, 18.13_
 
   - [ ] 11.2 Checkpoint — Human review of the experiment [HUMAN]
     - A human reviews the fixture and the measured Report against Requirement 21: baseline `PASS` for every non-empty Claim; at least one generated Mutant `SURVIVED` in `weak` and `KILLED` in `improved`; CC-1 `SURVIVED` in `weak` and `KILLED` in `improved`.
@@ -352,8 +353,8 @@ All times are IST. These are proposed planning targets, not commitments.
   - [ ] 12.2 Implement the six API endpoints
     - Objective: the approved, minimal JSON API.
     - Depends: 12.1.
-    - Scope: in `ghostproof/backend/app.py`: the six routes from the design; Pydantic request model with `extra="forbid"` and the Fixture_ID pattern (422); Run id UUIDv4 path pattern (422); 404 for unknown Fixture or Run, or a discarded Report; 409 `busy` with the active Run id; status `{status, finished_executions, planned_executions, reason?}`; Report download as `application/json` Canonical_JSON with a `Content-Disposition` attachment header; `{error_code, message}` for every error including validation and 500; CORS from an allowed-origins environment variable; `docs_url`, `redoc_url`, `openapi_url` set to `None`; health returns version and Evaluated_Source_Revision from an environment variable or build file; startup removes stale `gp-*` temp directories; `render.yaml` start command switched from the probe to this app with one worker.
-    - Done when: the FastAPI test client completes a full Run of `payment_retry` and downloads its Report.
+    - Scope: in `ghostproof/backend/app.py`: the six routes from the design; Pydantic request model with `extra="forbid"` and the Fixture_ID pattern (422); Run id UUIDv4 path pattern (422); 404 for unknown Fixture or Run, or a discarded Report; 409 `busy` with the active Run id; status `{status, finished_executions, planned_executions, reason?}`; Report download as `application/json` Canonical_JSON with a `Content-Disposition` attachment header; `{error_code, message}` for every error including validation and 500; CORS from an allowed-origins environment variable; `docs_url`, `redoc_url`, `openapi_url` set to `None`; health returns version and Evaluated_Source_Revision from an environment variable or build file; startup removes stale `gp-*` temp directories; `render.yaml` start command switched from the probe to this app with one worker. `GET /fixtures/{id}` returns source text byte-exact (K3); tests cover Unicode, CRLF, LF, and files with and without a trailing newline, and verify exact bytes after decoding the API representation.
+    - Done when: the FastAPI test client completes a full Run of `payment_retry` and downloads its Report, and the byte-exact fixture tests pass.
     - Evidence: test client output.
     - _Requirements: 14.1–14.5, 15.4, 15.6, 15.7, 15.13, 16.1–16.6, 16.8, 16.9, 20.3, 20.4_
 
@@ -381,18 +382,20 @@ All times are IST. These are proposed planning targets, not commitments.
 ### Phase 4 — Dedicated UI/UX Design Approval
 
 - [ ] 14. Checkpoint — UI/UX design approval [HUMAN]
-  - Stop for human-led visual design exploration in Kiro IDE ("Forensic Laboratory" is a provisional direction only). Theme, typography, colors, branding, animation, and detailed layouts are decided by the human here and recorded in `docs/ui-design.md`.
-  - Done when: the human approves the visual design for the Verification Lab, Evidence Inspector, and Experiment Report views.
+  - Stop for the human-led visual design. The product design "Counterfactual Workbench" (Night Bench theme) is frozen in outline in `docs/ui-design.md`. Visual tokens, typography, colors, animation, and detailed layouts are decided by the human here and recorded in `docs/ui-design.md`, including tool-measured contrast ratios.
+  - Done when: the human approves the visual design for the Verification Lab, Evidence Inspector, and Experiment Report views, and `docs/ui-design.md` records the frozen design with tool-measured contrast values.
   - Stop: Frontend implementation (task 15) does not start before this approval. If approval misses cutoff C4, the human may approve the neutral fallback described in the schedule.
   - Ensure all tests pass, ask the user if questions arise.
 
 ### Phase 5 — Frontend Implementation
 
+Note: earlier work on the Frontend report model and accessible tables after task 11.2 is approved in principle only. It requires the actual report contract, the measured Recorded_Report, and separate human authorization. No Frontend component is implemented before that.
+
 - [ ] 15. Implement the Frontend
   - [ ] 15.1 Implement Report contract types and the validator
     - Objective: never display an unvalidated or altered Report.
     - Depends: 14.
-    - Scope: `frontend/src/report/` TypeScript types from `contracts/report.schema.json`; strict structural validation (required and unknown fields), schema major version check, Canonical_JSON re-encoding plus SHA-256 via Web Crypto to verify the Evidence_Hash, and the accounting invariants; returns either a validated Report or a read failure.
+    - Scope: `frontend/src/report/` TypeScript types from `contracts/report.schema.json`; strict structural validation (required and unknown fields), schema major version check, Canonical_JSON re-encoding plus SHA-256 via Web Crypto to verify the Evidence_Hash, and the accounting invariants; returns either a validated Report or a read failure. Also imports the Report and the Fixture_Snapshot as raw text with strict UTF-8 decoding, and validates the snapshot (K1, 18.12 to 18.14): same Fixture_ID and Evaluated_Source_Revision, recomputed manifest, file and production-code digests equal to the Report's Comparable_Inputs, safe relative paths, no duplicate keys, no unexpected or missing files. A failed snapshot withholds fixture context only and never rejects a valid Report.
     - Done when: the committed Recorded_Report validates; a copy with an edited payload fails.
     - Evidence: unit test output.
     - _Requirements: 17.10, 17.11_
@@ -407,7 +410,7 @@ All times are IST. These are proposed planning targets, not commitments.
 
   - [ ] 15.3 Implement the Verification Lab view
     - Depends: 15.2.
-    - Scope: `FixtureList`, `FixtureDetail` (requirements, Symbol_Associations, challenge description, Production_Code and both Scenarios' test sources), `RunController` start and progress.
+    - Scope: consumes only verified fixture context (K1). `FixtureList`, `FixtureDetail` (requirements, Symbol_Associations, challenge description, Production_Code and both Scenarios' test sources), `RunController` start and progress.
     - Done when: a Visitor can pick the Fixture and start a Run with keyboard only.
     - _Requirements: 17.1, 17.2, 17.3, 17.12_
 
@@ -419,7 +422,7 @@ All times are IST. These are proposed planning targets, not commitments.
 
   - [ ] 15.5 Implement recorded evidence, the evidence-source badge, and download
     - Depends: 15.3, 15.4.
-    - Scope: bundle `frontend/src/recorded/payment_retry.json` statically and render it with no Backend request; `EvidenceSourceBadge` shows "Recorded evidence" with `finished_at`, environment label, and revision, or "Live run" with Run id and start time; a recorded Report is shown only if its Evidence_Source is `recorded` and is never shown as a new Run; `DownloadReportButton` downloads the exact Canonical_JSON bytes; wire views into `App`.
+    - Scope: consumes only verified Fixture_Snapshot context (K1). Bundle `frontend/src/recorded/payment_retry.json` statically and render it with no Backend request; `EvidenceSourceBadge` shows "Recorded evidence" with `finished_at`, environment label, and revision, or "Live run" with Run id and start time; a recorded Report is shown only if its Evidence_Source is `recorded` and is never shown as a new Run; `DownloadReportButton` downloads the exact Canonical_JSON bytes; wire views into `App`.
     - Done when: with the Backend unreachable, the Recorded_Report is fully viewable and downloadable.
     - _Requirements: 17.9, 18.1–18.4, 18.6, 18.7, 19.10_
 
@@ -466,7 +469,7 @@ All times are IST. These are proposed planning targets, not commitments.
 - [ ] 18. Complete CI, documentation, Kiro artifacts, and QA
   - [ ] 18.1 Add the GitHub Actions CI workflow
     - Depends: 17.3.
-    - Scope: `.github/workflows/ci.yml` on push: Python 3.12, install from the lock file, run the test suite, run `ghostproof run payment_retry --environment-label ci`, run `ghostproof compare` against `evidence/recorded/payment_retry.json`, fail and print the result and differing paths on `different` or `not comparable`, upload the produced Report as an artifact; a Frontend job running `npm ci`, the tests, and the build.
+    - Scope: `.github/workflows/ci.yml` on push: Python 3.12, install from the lock file, run the test suite, run `ghostproof run payment_retry --environment-label ci`, run `ghostproof compare` against `evidence/recorded/payment_retry.json` (the comparison runs even if the Recorded_Report contains `TIMEOUT`; such a report is outside the 11.7 claim), regenerate the Fixture_Snapshot and fail when the committed snapshot differs (staleness check, K1), fail and print the result and differing paths on `different` or `not comparable`, upload the produced Report as an artifact; a Frontend job running `npm ci`, the tests, and the build.
     - Done when: the workflow passes on a push to the human-created public repository.
     - Evidence: workflow run link recorded in `docs/verification-matrix.md`.
     - _Requirements: 13.1–13.4, 13.6, 13.7_
@@ -504,6 +507,8 @@ All times are IST. These are proposed planning targets, not commitments.
   - _Requirements: 13.1, 18.1, 19.10_
 
 ## Notes
+
+- K4 to K6 are deferred. No expanded duration schema or deferred diagnostic feature is built. The Frontend may show `started_at`, `finished_at`, and an elapsed time labelled "between recorded timestamps" only when taken from measured metadata.
 
 - Tasks marked with `*` are optional and are the first things cut at each schedule cutoff. Priority tests are deliberately not marked optional.
 - Each task references requirement IDs for traceability; correctness properties come from the design's Correctness Properties section.

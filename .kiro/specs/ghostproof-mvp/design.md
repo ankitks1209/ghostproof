@@ -297,7 +297,15 @@ Baseline classification maps to the Baseline_Outcome value set only (9.16): `PAS
 
 **Evidence_Payload vs Run_Metadata (D03).** The Evidence_Payload holds the Comparable_Inputs and the deterministic experimental results: Production_Code_Digest, Scenario test-file digests, Claim node IDs, Baseline_Outcomes with sample Phase_Results, the Planned_Mutant_Inventory with Mutant_IDs and per-Mutant source digests, the mutation discard record, normalized Phase_Results, Outcomes with stable error codes and normalized details, Controlled_Challenge results, per-requirement summaries, and the **actual source diff** of each Mutant and the Controlled_Challenge. Run_Metadata holds volatile data and Release_Provenance: Run id, Run status and failure reason, timestamps, durations, temp paths, Evidence_Source, environment label, Evaluated_Source_Revision, full Python version, OS, raw diagnostic text, cleanup failures, and deployment metadata (11.8, 11.10). Release_Provenance stays in Run_Metadata and is never mixed into the Comparable_Inputs. A Recorded_Report records the revision that was evaluated, not the commit that contains it (11.10).
 
-**Source differences in evidence.** Each Mutant and the Controlled_Challenge carry a diff record (first line number, original lines, mutated lines, decoded as UTF-8 with terminators stripped) and the mutated source's SHA-256 (2.5), so evidence shows the actual fault, not just an ID.
+**Source differences in evidence.** Each Mutant and the Controlled_Challenge carry a diff record (first line number, original lines, mutated lines, decoded as UTF-8 with terminators stripped) and the SHA-256 of the exact bytes of the complete mutated or modified file (`mutant_source_sha256`, and `controlled_challenges[].source_sha256`, defined identically) (2.5), so evidence shows the actual fault, not just an ID. A Frontend may show a whole-file mutated source view only when the bytes it reconstructs from the verified Fixture_Snapshot and the diff hash to `mutant_source_sha256`. Otherwise it shows the changed lines only.
+
+**Fixture_Snapshot (K1, 18.12 to 18.15).** `scripts/record_reference_report.py` (task 11.1) writes `evidence/recorded/payment_retry.snapshot.json` next to the Recorded_Report, with a copy at `frontend/src/recorded/payment_retry.snapshot.json`. Fields: `snapshot_version`, `fixture_id`, `evaluated_source_revision`, `manifest_digest`, `production_code_digest`, `file_digests` (path to SHA-256) and `files` (path to the exact text of the manifest and every Allowed_File). Text is the file's UTF-8 content with line endings untouched. The snapshot lies outside the Evidence_Payload, so it does not change the Evidence_Hash. "Same fixture revision" means the snapshot's `evaluated_source_revision` equals the Report's provenance value. The Frontend (task 15.1) reads both files as raw text with strict UTF-8 decoding (no BOM, no replacement characters), rejects duplicate keys, recomputes every digest from the snapshot text with Web Crypto, compares them with the Report's Comparable_Inputs, and checks paths and the file set. Failure withholds the fixture context and never rejects a valid Report. Tasks 15.3 and 15.5 use only verified context. A verified snapshot shows consistency with the Report's recorded digests, not authenticity. CI (task 18.1) regenerates the snapshot and fails when the committed one is stale.
+
+**Loop-exit mutations and timeouts (9.17).** Boolean_Negation of `while` and `if` tests is retained even when the mutated loop may never end. A genuine timeout is `TIMEOUT` after the process-group kill. No Outcome is removed or reclassified because it is unfavourable. A Recorded_Report containing `TIMEOUT` is outside the 11.7 reproducibility claim, and CI still runs the comparison.
+
+**Controlled_Challenge distinctness (6.6, 6.7).** CC-1 is a predeclared edit that is not any single generated Mutant (for example a changed default constant or an arithmetic change, not a comparison, connector, or negation replacement). The registry review check compares the CC-1 modified file's bytes with every generated Mutant's mutated bytes. A human freezes CC-1 before the Requirement 21 demonstration tests exist.
+
+**Durations (K4 to K6 deferred).** The Report does not gain a duration schema. The Frontend may show `started_at`, `finished_at`, and an elapsed time labelled "between recorded timestamps". Diagnostics use the existing structured Phase_Results only.
 
 **Stable error codes and normalized details (D03).** Every result carries `error_code` from a fixed catalog, a `reason` string (the exact reason texts named in the requirements, such as "code digest mismatch" and "run deadline exceeded"), and a normalized `detail` object (sorted node IDs, phases, exception type name). Tracebacks and pytest output are never part of the Evidence_Payload. Catalog for results: `compile_failed`, `execution_timeout`, `launch_failed`, `unexpected_signal`, `code_digest_mismatch`, `invalid_execution_report`, `unexpected_exit_status`, `output_limit_exceeded`, `collection_failed`, `claim_node_not_collected`, `setup_error`, `teardown_error`, `empty_claim`, `no_executed_tests`, `incomplete_execution`, `call_failed`, `challenge_apply_failed`, `baseline_failed`, `unstable_baseline`, `run_deadline_exceeded`, `run_stopped`, `unrecognized_execution_state`. Run-level codes: `undeclared_requirement_marker`, `malformed_requirement_marker`, `baseline_collection_error`, `collection_timeout`, `collection_infrastructure_error`, `mutant_id_collision`, `fixture_integrity_failed`, `unsupported_platform`, `termination_failed`, `report_too_large`, `cleanup_failed`.
 
@@ -331,7 +339,7 @@ Baseline classification maps to the Baseline_Outcome value set only (9.16): `PAS
                    "records": [{"file": "...", "location": {}, "family": "...", "reason": "..."}]}
     },
     "controlled_challenges": [{"challenge_id": "CC-1", "requirement_id": "...", "description": "...",
-                               "source_sha256": "...", "diff": {}}],
+                               "source_sha256": "<SHA-256 of the exact bytes of the complete modified file, same rule as mutant_source_sha256>", "diff": {}}],
     "scenarios": {
       "<scenario>": {"requirements": {"<requirement_id>": {
         "claim": ["<node id>"],
@@ -395,7 +403,7 @@ One Run: check platform → set `run_deadline_at = start + Run_Deadline` → val
 |---|---|---|---|
 | `GET /api/v1/health` | — | 200 `{version, evaluated_source_revision}` (16.2) | — |
 | `GET /api/v1/fixtures` | — | 200 list of `{fixture_id, title, description, requirement_ids}` sorted by id (16.3) | — |
-| `GET /api/v1/fixtures/{fixture_id}` | path id | 200 `{requirements, symbol_associations, controlled_challenge_description, production_code_sources, scenario_test_sources}` (16.4) | 404 unknown id (16.9) |
+| `GET /api/v1/fixtures/{fixture_id}` | path id | 200 `{requirements, symbol_associations, controlled_challenge_description, production_code_sources, scenario_test_sources}` (16.4). Source strings are the bundled files decoded as strict UTF-8 and serialized as JSON strings, so decoding the response returns the exact bytes (LF, CRLF, Unicode, with or without a trailing newline) (K3) | 404 unknown id (16.9) |
 | `POST /api/v1/runs` | body `{"fixture_id": str}` exactly one field | 202 `{run_id, status:"running"}` (15.1) | 404 id not in allowlist (14.2); 422 extra field or bad Fixture_ID pattern (14.3); 409 `busy` (15.2) |
 | `GET /api/v1/runs/{run_id}` | path id | 200 `{status, finished_executions, planned_executions, reason?}` (15.4,15.6) | 404 unknown/discarded (15.7); 422 bad id pattern (15.13) |
 | `GET /api/v1/runs/{run_id}/report` | path id | 200 Canonical_JSON `application/json` download, Evidence_Source `live` (16.5) | 404 no report (15.7); 422 bad id pattern (15.13) |
@@ -504,7 +512,7 @@ class Mutant:
     original_norm: str
     replacement_norm: str
     requirement_ids: tuple[str, ...]   # sorted union over the covering set
-    mutated_source_sha256: str
+    mutant_source_sha256: str          # SHA-256 of the exact bytes of the complete mutated file (K2)
     diff: SourceDiff                   # first_line, original_lines, mutated_lines
 
 # classify.py
