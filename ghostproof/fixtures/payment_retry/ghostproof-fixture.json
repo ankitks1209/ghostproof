@@ -1,0 +1,30 @@
+{
+  "manifest_version": 1,
+  "fixture_id": "payment_retry",
+  "title": "Payment retry policy",
+  "description": "Synthetic payment-retry module with weak and improved test suites.",
+  "requirements": [
+    {"id": "PAY-001", "text": "Only transient payment failures are retried."},
+    {"id": "PAY-003", "text": "A payment is attempted at most 3 times."}
+  ],
+  "production_files": ["payment/retry.py"],
+  "symbol_associations": [
+    {"requirement_id": "PAY-001", "symbols": ["payment/retry.py::RetryPolicy.is_transient"]},
+    {"requirement_id": "PAY-003", "symbols": ["payment/retry.py::RetryPolicy.should_retry"]}
+  ],
+  "scenarios": {
+    "weak": {"test_files": ["tests_weak/test_retry.py"]},
+    "improved": {"test_files": ["tests_improved/test_retry.py"]}
+  },
+  "controlled_challenges": [
+    {"id": "CC-1", "requirement_id": "PAY-003",
+     "description": "The default attempt limit is raised from 3 to 4 (a changed constant, not an operator replacement).",
+     "modification": {"file": "payment/retry.py", "find": "DEFAULT_MAX_ATTEMPTS = 3", "replace": "DEFAULT_MAX_ATTEMPTS = 4"}}
+  ],
+  "allowed_files": ["ghostproof-fixture.json", "payment/retry.py", "tests_improved/test_retry.py", "tests_weak/test_retry.py"],
+  "file_digests": {
+    "payment/retry.py": "36bc93440d5351b4d719c65f3d2afca75e7f1caaf5a383f6969f879fd6717997",
+    "tests_improved/test_retry.py": "518d83505031238e64af818a7c789469a70532eed5b873b9ee4dbec47d730e86",
+    "tests_weak/test_retry.py": "84e95be138c27810af7c27c2d47858b385b5d07766d47bd6449d7e73732cc0ca"
+  }
+}

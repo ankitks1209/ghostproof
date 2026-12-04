@@ -1,0 +1,57 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ghostproof.invalid/contracts/manifest.schema.json",
+  "title": "GhostProof Fixture_Manifest (manifest_version 1)",
+  "description": "Structural contract. The strict parser in ghostproof/engine/manifest.py also enforces cross-field rules: unique ids, declared requirement references, symbol and challenge files inside production_files, exactly one controlled challenge, and no digest for the manifest's own path.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["manifest_version", "fixture_id", "title", "description", "requirements", "production_files",
+               "symbol_associations", "scenarios", "controlled_challenges", "allowed_files", "file_digests"],
+  "properties": {
+    "manifest_version": {"const": 1},
+    "fixture_id": {"type": "string", "pattern": "^[a-z][a-z0-9_-]{1,63}$"},
+    "title": {"type": "string", "minLength": 1},
+    "description": {"type": "string", "minLength": 1},
+    "requirements": {
+      "type": "array", "minItems": 1,
+      "items": {"type": "object", "additionalProperties": false, "required": ["id", "text"],
+                "properties": {"id": {"type": "string", "pattern": "^[A-Z]{2,8}-[0-9]{1,4}$"},
+                               "text": {"type": "string", "minLength": 1}}}
+    },
+    "production_files": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"type": "string", "minLength": 1}},
+    "symbol_associations": {
+      "type": "array",
+      "items": {"type": "object", "additionalProperties": false, "required": ["requirement_id", "symbols"],
+                "properties": {"requirement_id": {"type": "string"},
+                               "symbols": {"type": "array", "minItems": 1, "uniqueItems": true,
+                                           "items": {"type": "string", "pattern": "^[^:]+::[^:]+$"}}}}
+    },
+    "scenarios": {
+      "type": "object", "additionalProperties": false, "required": ["weak", "improved"],
+      "properties": {
+        "weak": {"$ref": "#/$defs/scenario"},
+        "improved": {"$ref": "#/$defs/scenario"}
+      }
+    },
+    "controlled_challenges": {
+      "type": "array", "minItems": 1, "maxItems": 1,
+      "items": {"type": "object", "additionalProperties": false,
+                "required": ["id", "requirement_id", "description", "modification"],
+                "properties": {"id": {"type": "string", "pattern": "^[A-Z]{2,8}-[0-9]{1,4}$"},
+                               "requirement_id": {"type": "string"},
+                               "description": {"type": "string", "minLength": 1},
+                               "modification": {"type": "object", "additionalProperties": false,
+                                                "required": ["file", "find", "replace"],
+                                                "properties": {"file": {"type": "string", "minLength": 1},
+                                                               "find": {"type": "string", "minLength": 1},
+                                                               "replace": {"type": "string"}}}}}
+    },
+    "allowed_files": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"type": "string", "minLength": 1}},
+    "file_digests": {"type": "object", "additionalProperties": {"type": "string", "pattern": "^[0-9a-f]{64}$"}}
+  },
+  "$defs": {
+    "scenario": {"type": "object", "additionalProperties": false, "required": ["test_files"],
+                 "properties": {"test_files": {"type": "array", "minItems": 1, "uniqueItems": true,
+                                               "items": {"type": "string", "minLength": 1}}}}
+  }
+}

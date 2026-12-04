@@ -100,8 +100,8 @@ All times are IST. These are proposed planning targets, not commitments.
 
 ### Phase 2 — Verification Engine
 
-- [ ] 3. Implement serialization foundations and the manifest
-  - [ ] 3.1 Implement Canonical_JSON and publish its contract
+- [x] 3. Implement serialization foundations and the manifest
+  - [x] 3.1 Implement Canonical_JSON and publish its contract
     - Objective: one deterministic byte encoding for manifests and Reports.
     - Depends: 2.
     - Scope: `ghostproof/engine/canonical.py` encoder and strict decoder per the design (sorted keys by code point, no whitespace, minimal escaping with lowercase `\uXXXX`, integers only within ±(2^53−1), duplicate-key, lone-surrogate, and float rejection, UTF-8 without BOM); `docs/canonical-json.md` publishing number formatting, string escaping, and per-field list ordering.
@@ -109,7 +109,7 @@ All times are IST. These are proposed planning targets, not commitments.
     - Evidence: unit test output.
     - _Requirements: 11.1, 11.11_
 
-  - [ ] 3.2 Implement digests
+  - [x] 3.2 Implement digests
     - Objective: File_Digest, Manifest_Digest, and Production_Code_Digest exactly as designed.
     - Depends: 2.
     - Scope: `ghostproof/engine/digests.py`; Production_Code_Digest over sorted `"<relpath>\n<sha256>\n"` lines.
@@ -117,7 +117,7 @@ All times are IST. These are proposed planning targets, not commitments.
     - Evidence: unit test output.
     - _Requirements: 1.3, 1.8, 2.5_
 
-  - [ ] 3.3 Implement the Manifest model, parser, and printer
+  - [x] 3.3 Implement the Manifest model, parser, and printer
     - Objective: strict, round-trippable Fixture_Manifest handling.
     - Depends: 3.1.
     - Scope: `ghostproof/engine/manifest.py` dataclasses from the design; parser with `object_pairs_hook` duplicate-key rejection, required and unknown field checks at every level, type and pattern checks, duplicate-identifier checks, undeclared requirement references, `"self-referential manifest digest"`, `scenarios` keys exactly `weak`/`improved`, symbol and challenge file membership in `production_files`, exactly one Controlled_Challenge; errors carry a JSON-pointer location and reason. Printer emits manifest JSON the parser accepts. `contracts/manifest.schema.json`.
@@ -125,25 +125,25 @@ All times are IST. These are proposed planning targets, not commitments.
     - Evidence: unit test output.
     - _Requirements: 3.1, 3.2, 3.3, 3.4, 3.5, 3.7, 6.1_
 
-  - [ ] 3.4 Write the manifest round-trip property test
+  - [x] 3.4 Write the manifest round-trip property test
     - **Property 5: Manifest round-trip**
     - **Validates: Requirements 3.5, 3.6**
     - Hypothesis strategy builds small valid Manifest objects; assert `parse(print(m)) == m`.
     - Depends: 3.3.
 
-  - [ ]* 3.5 Write manifest strict-parsing table tests
+  - [x]* 3.5 Write manifest strict-parsing table tests
     - **Property 6: Manifest strict parsing**
     - **Validates: Requirements 3.2, 3.3, 3.4, 3.7**
     - One parameterized case per corruption kind; assert the error names the field or location and the reason.
     - Depends: 3.3.
 
-  - [ ]* 3.6 Write Canonical_JSON and digest edge-case tests
+  - [x]* 3.6 Write Canonical_JSON and digest edge-case tests
     - Non-ASCII strings, control characters, astral characters, integer bounds, duplicate keys.
     - Depends: 3.1, 3.2.
     - _Requirements: 11.1, 11.11_
 
-- [ ] 4. Implement the Outcome_Classifier
-  - [ ] 4.1 Implement reconciliation, precedence, and baseline classification
+- [x] 4. Implement the Outcome_Classifier
+  - [x] 4.1 Implement reconciliation, precedence, and baseline classification
     - Objective: conservative classification that can never produce a false kill.
     - Depends: 2.
     - Scope: `ghostproof/engine/classify.py` with `Outcome`, `BaselineOutcome`, `PhaseResult`, `ExecutionResult`, runner-status types; the exit-status reconciliation table; the 10-level Outcome_Precedence plus the `unrecognized_execution_state` fallback; baseline classification into `PASS`, `EMPTY_CLAIM`, `BASELINE_FAILED`, `UNSTABLE_BASELINE`, `NOT_RUN`; exclusion propagation (empty claim → `EMPTY_CLAIM`; failed or unstable baseline → `NOT_RUN` with the Baseline_Outcome as reason; baseline `NOT_RUN` → `NOT_RUN` "run deadline exceeded"), applied identically to the Controlled_Challenge; stable error codes and required reasons.
@@ -151,20 +151,20 @@ All times are IST. These are proposed planning targets, not commitments.
     - Evidence: unit test output.
     - _Requirements: 4.5, 7.2, 7.3, 7.4, 7.7, 9.2–9.16_
 
-  - [ ] 4.2 Write classifier property tests
+  - [x] 4.2 Write classifier property tests
     - **Property 19: Conservative KILLED/SURVIVED gating** — **Validates: Requirements 9.3, 9.4, 9.9**
     - **Property 20: Outcome precedence and override** — **Validates: Requirements 9.10, 9.13, 9.14, 9.15**
     - **Property 21: Classification totality, reconciliation, and fallback** — **Validates: Requirements 9.2, 9.11, 9.12, 9.16**
     - Hypothesis generates phase-record sets, exit statuses, completion-record presence and counts, duplicates, and runner statuses. Include explicit examples for call failure plus teardown error (`TEST_ERROR`) and call failure plus skip (`INCOMPLETE_EXECUTION`).
     - Depends: 4.1.
 
-  - [ ]* 4.3 Write baseline and exclusion table tests
+  - [x]* 4.3 Write baseline and exclusion table tests
     - **Property 16: Baseline classification** — **Validates: Requirements 7.2, 7.3, 7.7, 4.5**
     - **Property 17: Exclusion propagation to Mutants and the Controlled_Challenge** — **Validates: Requirements 4.5, 7.4, 10.12, 15.5**
     - Depends: 4.1.
 
 - [ ] 5. Implement the Fixture_Registry and the payment-retry Fixture
-  - [ ] 5.1 Implement the Fixture_Registry
+  - [x] 5.1 Implement the Fixture_Registry
     - Objective: load only reviewed, bundled Fixtures and exclude anything that fails integrity.
     - Depends: 3.2, 3.3.
     - Scope: `ghostproof/engine/registry.py` with load checks 1–11 from the design (Allowed_Files membership and partition, digests, path escape, symlink escape, Symbol_Association resolution to exactly one function node, scenario names and sameness, declared versus present test files, UTF-8 without BOM or foreign coding cookie); exclusion records with Fixture_ID, path, and exact reason strings; Manifest_Digest computed at load; `reverify(fixture)` for Run start. Loads only from the package's `ghostproof/fixtures/` directory.
@@ -180,9 +180,10 @@ All times are IST. These are proposed planning targets, not commitments.
     - Evidence: registry load output and pytest output.
     - CC-1 (6.6, 6.7): declare a distinct predeclared Controlled_Challenge that no generated Mutant reproduces (for example a changed default constant, not a comparison, connector, or negation replacement), verified by a test that compares CC-1 bytes with every generated Mutant's bytes. The human reviews and freezes CC-1 before any Requirement 21 demonstration test is written.
     - Stop: mandatory human review of CC-1 and the fixture content before demonstration tests are written and before the Recorded_Report is committed (task 11.2).
+    - Status: fixture files, manifest and structural tests are prepared and the registry loads the Fixture with no exclusions. Not marked complete: the human review of CC-1 and the fixture content is pending.
     - _Requirements: 1.7, 2.1, 2.2, 6.1, 6.6, 6.7, 21.1–21.3_
 
-  - [ ]* 5.3 Write registry table tests
+  - [x]* 5.3 Write registry table tests
     - **Property 1: Allowed_Files bidirectional membership** — **Validates: Requirements 1.2, 2.6**
     - **Property 2: File_Digest verification** — **Validates: Requirements 1.3, 1.4**
     - **Property 3: Path-escaping exclusion** — **Validates: Requirements 1.9**
@@ -190,8 +191,8 @@ All times are IST. These are proposed planning targets, not commitments.
     - Plus example tests for symlink escape (1.10), unsupported encoding, missing and ambiguous symbols (1.6).
     - Depends: 5.1.
 
-- [ ] 6. Implement the Mutation_Engine
-  - [ ] 6.1 Implement byte-preserving source handling and the three operator families
+- [x] 6. Implement the Mutation_Engine
+  - [x] 6.1 Implement byte-preserving source handling and the three operator families
     - Objective: correct, localized mutations at UTF-8 byte offsets.
     - Depends: 3.1, 3.2.
     - Scope: `ghostproof/engine/mutation.py`: raw-byte reading, `bytes.splitlines(keepends=True)` line-start table, `ast` position conversion, `tokenize`-based operator location (comparison operator by index, `and`/`or` connectors outside child spans, `not` token); Comparison_Replacement with the fixed mapping and no `is`/`is not`/`in`/`not in`; per-position chained comparisons; Boolean_Connector_Replacement flipping all connectors of one `BoolOp`; Boolean_Negation for `If`, `While`, `IfExp`, and comprehension `ifs` tests plus `not` removal; single-range splice; structural AST verification with one parenthesized retry; `compile()` check flagging `INVALID_MUTANT`.
@@ -199,7 +200,7 @@ All times are IST. These are proposed planning targets, not commitments.
     - Evidence: unit test output.
     - _Requirements: 5.1, 5.6, 5.7, 5.9, 5.11, 5.12_
 
-  - [ ] 6.2 Implement scope, ownership, ordering, Mutant_IDs, discards, and diffs
+  - [x] 6.2 Implement scope, ownership, ordering, Mutant_IDs, discards, and diffs
     - Objective: one deterministic, test-independent Planned_Mutant_Inventory.
     - Depends: 6.1.
     - Scope: in `mutation.py`: eligible regions (function bodies, excluding decorators, defaults, annotations), covering set, innermost owner, union of requirements; one Mutant per location and logical operation; sort key (file, start byte, end byte, operator index, family, normalized replacement); Mutant_ID `m1-<sha256(Canonical_JSON([...]))>`; uniqueness check failing with `mutant_id_collision`; discard records and counts (`no_op`, `unlocatable_operator`, `structure_mismatch`); per-Mutant `mutant_source_sha256` (SHA-256 of the exact bytes of the complete mutated file, K2) and diff record, with a test that rebuilds the file from the original bytes and the splice and compares the hash; `generate(fixture) -> Inventory` taking only Production_Code and Symbol_Associations as input.
@@ -207,14 +208,14 @@ All times are IST. These are proposed planning targets, not commitments.
     - Evidence: unit test output plus inventory size printed for the bundled Fixture.
     - _Requirements: 5.2–5.5, 5.8, 5.10, 5.13–5.15, 2.4, 2.5_
 
-  - [ ] 6.3 Write mutation property tests
+  - [x] 6.3 Write mutation property tests
     - **Property 10: Mutation determinism and ordering** — **Validates: Requirements 5.4, 5.5**
     - **Property 11: Single localized, byte-preserving mutation** — **Validates: Requirements 5.6, 5.9**
     - **Property 14: Mutant_ID test-independence and uniqueness** — **Validates: Requirements 5.14, 5.15, 2.4**
     - Small generator of Python functions with comparisons (including chains and ineligible operators), `and`/`or` mixes, `not`, the four predicate kinds, non-ASCII identifiers and strings, random LF/CRLF/CR, comments, and parenthesized line breaks. Check Properties 9, 12, 13 in the same tests where convenient.
     - Depends: 6.2.
 
-  - [ ]* 6.4 Write the required mutation example tests
+  - [x]* 6.4 Write the required mutation example tests
     - **Property 9: Mutation scope confinement** — **Validates: Requirements 5.2, 5.3, 5.13**
     - **Property 12: Comparison mapping exactness** — **Validates: Requirements 5.11**
     - **Property 13: No-op discard accounting** — **Validates: Requirements 5.8**
