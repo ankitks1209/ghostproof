@@ -7,7 +7,7 @@
  "suiteBoth": "both",
  "viewMutated": "mutated",
  "mutatedHasChangedSpan": true,
- "mutatedLineCount": 29,
+ "mutatedLineCount": 9,
  "viewBack": "original",
  "lensOff": "Lens off",
  "liveRegion": "Lens off. | Backend unavailable. Recorded evidence stays available.",
@@ -33,10 +33,10 @@
  "firstTabStops": [
   "PAY-003, mutant m1-e10d4cadc",
   "PAY-003, mutant m1-6e52a4bb2",
+  "Recorded diff lines and exac",
   "Parallel RealitiesPAY-003, m",
   "Measured phase results, weak",
-  "Measured phase results, impr",
-  "Weak suite: original code ba"
+  "Measured phase results, impr"
  ],
  "focusRing": [
   "rgb(224, 164, 88)",
@@ -56,6 +56,6 @@
  "normalMotion": {
   "animationName": "fade",
   "animationDuration": "0.16s",
-  "transition": "0.12s, 0.12s"
+  "transition": "0.12s, 0.12s, 0.12s"
  }
 }

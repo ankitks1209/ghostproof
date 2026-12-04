@@ -103,7 +103,7 @@ export function FlowGraph({ strands, sel, dispatch, vertical, title }: { strands
   const label = (s: Strand) => `${s.requirement} ${s.kind === "challenge" ? s.id : s.id.slice(0, 15)}: weak ${s.weak.outcome}, improved ${s.improved.outcome}`;
   return (
     <figure className="flow" style={{ margin: 0 }}>
-      <figcaption className="muted small">{title}. Each line is one mutant for one requirement. {vertical ? "Top: weak outcome. Bottom: improved outcome." : "Left half: weak outcome. Right half: improved outcome."} Line style carries the outcome class: solid detected, dashed survivor, wavy-dotted inconclusive, sparse dots not executed.</figcaption>
+      <figcaption className="muted small"><strong>{title}</strong>. Each line is one mutant for one requirement. {vertical ? "Top: weak outcome. Bottom: improved outcome." : "Left half: weak outcome. Right half: improved outcome."} Line style carries the outcome class: solid detected, dashed survivor, wavy-dotted inconclusive, sparse dots not executed.</figcaption>
       <svg viewBox={`0 0 ${width} ${height}`} className={vertical ? "v" : "h"} role="group" aria-label={`${title}: ${strands.length} strands`}>
         {vertical ? (
           <>
@@ -131,7 +131,7 @@ export function FlowGraph({ strands, sel, dispatch, vertical, title }: { strands
           );
         })}
       </svg>
-      <p className="muted small">Zero-count outcome nodes are hidden here and listed in the transition matrix. Outcome codes shown: {OUTCOMES.filter((o) => f.left.some((n) => n.outcome === o) || f.right.some((n) => n.outcome === o)).join(", ")}.</p>
+      <p className="muted small flow-note">Zero-count outcome nodes are hidden here and listed in the transition matrix. Outcome codes shown: {OUTCOMES.filter((o) => f.left.some((n) => n.outcome === o) || f.right.some((n) => n.outcome === o)).join(", ")}.</p>
     </figure>
   );
 }

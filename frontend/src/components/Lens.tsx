@@ -17,6 +17,8 @@ import { reconstructMutatedFile } from "../report/snapshot.ts";
 import type { Diff } from "../report/types.ts";
 import { strandLabel } from "./Dna.tsx";
 import { Glyph } from "./Glyph.tsx";
+import { Icon } from "./Icon.tsx";
+import { Trace } from "./Trace.tsx";
 
 const cls = (s: Strand, suite: "weak" | "improved"): OutcomeClass => OUTCOME_CLASS[s[suite].outcome];
 
@@ -41,6 +43,7 @@ export function Lens({ ev, wb, sel, dispatch, strands }: { ev: EvidenceView; wb:
   const cur = [...wb.strands, ...wb.challenges].find((s) => s.key === sel.strandKey) ?? null;
   const [mutated, setMutated] = useState<{ file: string; text: string } | null>(null);
   const [checked, setChecked] = useState(false);
+  const [full, setFull] = useState(false);
   useEffect(() => {
     let live = true;
     setChecked(false);
@@ -78,6 +81,11 @@ export function Lens({ ev, wb, sel, dispatch, strands }: { ev: EvidenceView; wb:
   const marksPerLine = (n: number) => (showMutated ? 0 : [...byKey.values()].filter((s) => s.mutant && s.mutant.file === file && (sel.requirement === "all" || s.requirement === sel.requirement) && n >= s.mutant.location.start_line && n <= s.mutant.location.end_line).length);
   const maxMarks = lines.reduce((m, _l, i) => Math.max(m, marksPerLine(i + 1)), 0);
   const markW = sel.suite === "both" ? 28 : 26;
+  // Start on the selected mutation: show the lines around it, with the rest of the file one click away.
+  const focus = cur?.mutant && cur.mutant.file === file ? { a: cur.mutant.location.start_line, b: cur.mutant.location.end_line } : null;
+  const excerpt = !!focus && !full && lines.length > 18;
+  const from = excerpt ? Math.max(1, focus!.a - 6) : 1;
+  const to = excerpt ? Math.min(lines.length, focus!.b + 6) : lines.length;
   const diff: Diff | null = cur?.mutant?.diff ?? cur?.challenge?.diff ?? null;
   const diffLines = new Set<number>(diff && cur ? Array.from({ length: Math.max(diff.original_lines.length, diff.mutated_lines.length) }, (_, i) => diff.first_line + i) : []);
   // When the mutation only deleted characters the changed range on the mutated side is empty, so mark the character before the deletion.
@@ -127,10 +135,11 @@ export function Lens({ ev, wb, sel, dispatch, strands }: { ev: EvidenceView; wb:
       <div className="panel-head">
         <h2 id="lens-h">Ghost Lens{file ? <>: <span className="mono file-name">{file}</span></> : ""}</h2>
         <div className="lens-toolbar" role="toolbar" aria-label="Lens controls">
-          <button type="button" onClick={() => step(-1)}>Previous mutant</button>
-          <button type="button" onClick={() => step(1)}>Next mutant</button>
-          <button type="button" onClick={ghost} disabled={nextGhostKey(strands, sel.strandKey, sel.suite) === null}>Next ghost</button>
-          <button type="button" aria-pressed={sel.lens} onClick={() => dispatch({ type: "lens" })}>Lens {sel.lens ? "on" : "off"}</button>
+          <button type="button" onClick={() => step(-1)}><Icon name="prev" />Previous mutant</button>
+          <button type="button" onClick={() => step(1)}>Next mutant<Icon name="next" /></button>
+          <button type="button" onClick={ghost} disabled={nextGhostKey(strands, sel.strandKey, sel.suite) === null}><Icon name="ghost" />Next ghost</button>
+          <button type="button" aria-pressed={sel.lens} onClick={() => dispatch({ type: "lens" })}><Icon name="lens" />Lens {sel.lens ? "on" : "off"}</button>
+          {focus && lines.length > 18 && <button type="button" aria-pressed={full} onClick={() => setFull(!full)}>{full ? "Show excerpt" : "Show full file"}</button>}
           <fieldset className="seg"><legend>Source version</legend>
             {(["original", "mutated"] as const).map((v) => (
               <label key={v}><input type="radio" name="view" value={v} checked={sel.view === v} disabled={v === "mutated" && !canMutate}
@@ -154,8 +163,10 @@ export function Lens({ ev, wb, sel, dispatch, strands }: { ev: EvidenceView; wb:
       {ctx.status === "verified" && file && text != null ? (
         <div className="code" role="region" aria-labelledby="lens-h" tabIndex={0} aria-label={`Source of ${file}, ${showMutated ? "mutated" : "original"}`}
           style={{ ["--markw" as string]: `${Math.max(maxMarks, 0) * markW + (maxMarks ? 8 : 0)}px` }}>
+          {excerpt && from > 1 && <button type="button" className="hidden-lines" onClick={() => setFull(true)} aria-expanded="false"><Icon name="chevron" />{from - 1} earlier {from - 1 === 1 ? "line" : "lines"}, show full file</button>}
           {lines.map((l, idx) => {
             const n = idx + 1;
+            if (n < from || n > to) return null;
             const here = [...byKey.values()].filter((s) => s.mutant && s.mutant.file === file && s.requirement && (sel.requirement === "all" || s.requirement === sel.requirement) && !showMutated && n >= s.mutant.location.start_line && n <= s.mutant.location.end_line);
             const selectedLine = cur !== null && diffLines.has(n) && (cur.mutant?.file === file || cur.challenge !== undefined);
             const ch = changed.find((c) => c.line === n);
@@ -180,6 +191,7 @@ export function Lens({ ev, wb, sel, dispatch, strands }: { ev: EvidenceView; wb:
               </div>
             );
           })}
+          {excerpt && to < lines.length && <button type="button" className="hidden-lines" onClick={() => setFull(true)} aria-expanded="false"><Icon name="chevron" />{lines.length - to} later {lines.length - to === 1 ? "line" : "lines"}, show full file</button>}
         </div>
       ) : (
         <div className="notice alert" role="note">
@@ -189,7 +201,7 @@ export function Lens({ ev, wb, sel, dispatch, strands }: { ev: EvidenceView; wb:
         </div>
       )}
       {cur && diff && (
-        <section className="cf" aria-label="Counterfactual card">
+        <><Trace ev={ev} cur={cur} /><details className="cf" aria-label="Counterfactual card"><summary>Recorded diff lines and exact outcomes</summary>
           <h3>Counterfactual: {cur.kind === "challenge" ? `predeclared controlled challenge ${cur.id}` : `mutant ${cur.id.slice(0, 15)}`}</h3>
           <p className="muted">
             {cur.mutant ? <>{cur.mutant.family}: <code>{cur.mutant.original_norm}</code> becomes <code>{cur.mutant.replacement_norm}</code></> : cur.challenge?.description}.
@@ -201,7 +213,7 @@ export function Lens({ ev, wb, sel, dispatch, strands }: { ev: EvidenceView; wb:
           </div>
           <p className="cf-out">Outcomes: weak {describeResult(cur.weak)} ({CLASS_LABEL[cls(cur, "weak")]}); improved {describeResult(cur.improved)} ({CLASS_LABEL[cls(cur, "improved")]}).</p>
           {cur.kind === "mutant" && <p className="muted small">Requirement association is declared in the manifest. It is not evidence that the tests specifically cover this requirement.</p>}
-        </section>
+        </details></>
       )}
     </div>
   );

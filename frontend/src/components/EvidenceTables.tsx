@@ -2,6 +2,7 @@
 // scopes, and outcomes are text, never color alone. No visual design is applied here (Task 14 decides it).
 
 import { useEffect, useState } from "react";
+import { Icon } from "./Icon.tsx";
 import { OUTCOMES } from "../report/types.ts";
 import type { Challenge, ExecutionResult, Mutant, Report } from "../report/types.ts";
 import { reconstructMutatedFile } from "../report/snapshot.ts";
@@ -230,7 +231,7 @@ export function DownloadReportButton({ bytes, filename }: { bytes: Uint8Array; f
     a.click();
     URL.revokeObjectURL(url);
   };
-  return <button type="button" onClick={onClick} aria-label={`Download JSON: ${filename}, the exact Canonical_JSON bytes`}>Download JSON</button>;
+  return <button type="button" onClick={onClick} aria-label={`Download JSON: ${filename}, the exact Canonical_JSON bytes`}><Icon name="down" />Download JSON</button>;
 }
 
 export function SnapshotStatus({ snapshot }: { snapshot: SnapshotResult | null }) {

@@ -3,6 +3,9 @@
 import type { Selection, SelectionAction } from "../model/selection.ts";
 import type { EvidenceView } from "../model/evidence.ts";
 import { Breakable } from "./Breakable.tsx";
+import { Icon } from "./Icon.tsx";
+
+const ICON: Record<string, string> = { production: "braces", "weak-test": "flask", "improved-test": "flask", manifest: "file" };
 import type { Workbench } from "../model/workbench.ts";
 
 const ROLE: Record<string, string> = { production: "production code", "weak-test": "weak test suite", "improved-test": "improved test suite", manifest: "fixture manifest" };
@@ -29,7 +32,7 @@ export function Explorer({ ev, wb, sel, dispatch }: { ev: EvidenceView; wb: Work
           return (
             <li key={f.path}>
               <button type="button" aria-current={sel.file === f.path ? "true" : undefined} onClick={() => dispatch({ type: "file", file: f.path })}>
-                <span className="path mono">{i >= 0 && <span className="dir">{f.path.slice(0, i + 1)}</span>}<span className="file">{f.path.slice(i + 1)}</span></span>
+                <span className="ficon"><Icon name={ICON[f.role] ?? "file"} /></span><span className="path mono">{i >= 0 && <span className="dir">{f.path.slice(0, i + 1)}</span>}<span className="file">{f.path.slice(i + 1)}</span></span>
                 <span className="role">{ROLE[f.role]}{f.role === "production" ? `, ${mutantsIn(f.path)} generated mutants` : ""}</span>
               </button>
             </li>

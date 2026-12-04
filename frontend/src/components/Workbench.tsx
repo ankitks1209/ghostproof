@@ -12,6 +12,10 @@ import { buildWorkbench, strandsFor } from "../model/workbench.ts";
 import { describeResult } from "../model/workbench.ts";
 import { ComparisonTables, ControlledChallengeTable, RequirementSummaryTable, IncompleteNotice } from "./EvidenceTables.tsx";
 import { Dna, strandLabel } from "./Dna.tsx";
+import { CounterfactualPanel } from "./Counterfactual.tsx";
+import { Hero } from "./Hero.tsx";
+import { Icon } from "./Icon.tsx";
+import { OUTCOME_CLASS } from "../model/outcomes.ts";
 import { Explorer } from "./Explorer.tsx";
 import { FlowGraph } from "./FlowGraph.tsx";
 import { GlyphDefs } from "./Glyph.tsx";
@@ -19,7 +23,7 @@ import { Help } from "./Help.tsx";
 import { Lens } from "./Lens.tsx";
 import { Realities } from "./Realities.tsx";
 import { DiscardTable, LimitationsText, ProvenanceTables, StrandTable, TransitionMatrixTable } from "./Tables.tsx";
-import { TopBar } from "./TopBar.tsx";
+import { TopBar, Toolbar } from "./TopBar.tsx";
 import type { TopBarProps } from "./TopBar.tsx";
 
 type DockTab = "flow" | "provenance" | "tables" | "limitations";
@@ -28,7 +32,7 @@ type SideTab = "source" | "inspector";
 
 const REGIONS = ["region-topbar", "region-dna", "region-explorer", "region-lens", "region-inspector", "region-dock"];
 
-export function Workbench(props: { ev: EvidenceView; mode: LayoutMode; top: Omit<TopBarProps, "ev" | "wb" | "sel" | "dispatch" | "onHelp" | "onLimitations" | "onDrawer"> }) {
+export function Workbench(props: { ev: EvidenceView; mode: LayoutMode; top: Omit<TopBarProps, "ev" | "wb" | "sel" | "dispatch" | "onHelp" | "onLimitations" | "onDrawer" | "onHow"> }) {
   const { ev, mode } = props;
   const wb = useMemo(() => buildWorkbench(ev.report), [ev]);
   const [sel, dispatch] = useReducer(reduceSelection, undefined, () => initialSelection(wb.strands));
@@ -37,6 +41,7 @@ export function Workbench(props: { ev: EvidenceView; mode: LayoutMode; top: Omit
   const [sTab, setSTab] = useState<SideTab>("source");
   const [drawer, setDrawer] = useState(false);
   const [help, setHelp] = useState(false);
+  const [how, setHow] = useState(false);
   const [singleKeys, setSingleKeys] = useState(true);
   const [announce, setAnnounce] = useState("");
   const rootRef = useRef<HTMLDivElement>(null);
@@ -105,6 +110,7 @@ export function Workbench(props: { ev: EvidenceView; mode: LayoutMode; top: Omit
         {wb.challenges.length > 0 && (
           <div className="flow-cc">
             <h2>Predeclared controlled challenge (not part of the generated totals)</h2>
+            <p className="muted small">The predeclared controlled challenge was not a blind experiment.</p>
             <FlowGraph strands={wb.challenges.filter((c) => sel.requirement === "all" || c.requirement === sel.requirement)} sel={sel} dispatch={dispatch} vertical={vertical} title="Predeclared controlled challenge" />
           </div>
         )}
@@ -129,24 +135,35 @@ export function Workbench(props: { ev: EvidenceView; mode: LayoutMode; top: Omit
   const dockTabs: [DockTab, string][] = [["flow", "Evidence Flow"], ["provenance", "Provenance"], ["tables", "Tables"], ["limitations", "Limitations"]];
   const dockBody: Record<DockTab, ReactNode> = { flow: flowPane(false), provenance: provPane, tables: tablesPane, limitations: limitsPane };
 
-  const top = <TopBar {...props.top} ev={ev} wb={wb} sel={sel} dispatch={dispatch} onHelp={() => setHelp(true)} onLimitations={openLimitations} onDrawer={mode === "wide" ? null : () => setDrawer(true)} />;
-  const hero = (
-    <section className="hero" aria-label="Question">
-      <p className="question">Would your tests notice?</p>
-      <p className="positioning">Trust evidence, not green checkmarks.</p>
-    </section>
-  );
+  const guided = wb.strands.find((x) => OUTCOME_CLASS[x.weak.outcome] === "survivor" && x.improved.outcome === "KILLED") ?? null;
+  const startGuided = () => {
+    if (!guided) return;
+    dispatch({ type: "select", key: guided.key, file: guided.mutant?.file });
+    dispatch({ type: "suite", suite: "both" });
+    setTimeout(() => document.getElementById("region-lens")?.scrollIntoView({ block: "start", behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }), 0);
+  };
+  const topProps = { ...props.top, ev, wb, sel, dispatch, onHelp: () => setHelp(true), onLimitations: openLimitations, onHow: () => { setHow(true); setTimeout(() => document.getElementById("how-it-works")?.scrollIntoView({ block: "nearest" }), 0); }, onDrawer: mode === "wide" ? null : () => setDrawer(true) };
 
   return (
     <div className="app" ref={rootRef}>
       <GlyphDefs />
       <a className="skip" href="#region-lens">Skip to the source viewer</a>
-      {top}
-      <div className="stage">
-        {hero}
-        <Dna wb={wb} sel={sel} dispatch={dispatch} />
+      <TopBar {...topProps} />
+      <Hero ev={ev} wb={wb} how={how} setHow={setHow} />
+      <Toolbar {...topProps} />
+      <section className="stage" id="workbench" tabIndex={-1} aria-label="Counterfactual Workbench">
+        <div className="stage-title">
+          <h2 className="question">Would your tests notice?</h2>
+          <p className="positioning">Trust evidence, not green checkmarks.</p>
+          {guided && <button type="button" className="btn guide" onClick={startGuided}><Icon name="ghost" />Start with a mutant the weak suite missed</button>}
+          <p className="guide-hint muted small">Each column below is one generated mutant: top is the weak suite, bottom is the improved suite. Select one to read the change, the measured outcomes and the tests that detected it.</p>
+        </div>
+        <div className="stage-row">
+          <Dna wb={wb} sel={sel} dispatch={dispatch} />
+          <CounterfactualPanel cur={cur} />
+        </div>
         {ev.origin === "live" && <p className="notice" role="note">This is a live run. It replaced the recorded report only because you opened it. The recorded report is still available in the Report selector.</p>}
-      </div>
+      </section>
       {mode === "mobile" ? (
         <main className="workspace mobile" id="main">
           <div className="panel" role="tabpanel" aria-label={mTab}>
@@ -163,8 +180,8 @@ export function Workbench(props: { ev: EvidenceView; mode: LayoutMode; top: Omit
             )}
           </div>
           <div className="tabs-bottom" role="tablist" aria-label="Workbench sections">
-            {([["code", "Code"], ["realities", "Realities"], ["flow", "Flow"], ["more", "More"]] as [MobileTab, string][]).map(([k, l]) => (
-              <button key={k} type="button" role="tab" aria-selected={mTab === k} onClick={() => setMTab(k)}>{l}</button>
+            {([["code", "Code", "code"], ["realities", "Realities", "grid"], ["flow", "Flow", "flow"], ["more", "More", "more"]] as [MobileTab, string, string][]).map(([k, l, ic]) => (
+              <button key={k} type="button" role="tab" aria-selected={mTab === k} onClick={() => setMTab(k)}><Icon name={ic} /><span>{l}</span></button>
             ))}
           </div>
         </main>

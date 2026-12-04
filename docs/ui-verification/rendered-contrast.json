@@ -9,12 +9,12 @@
    {
     "pair": "#a8a196 on #202226",
     "ratio": 6.22,
-    "count": 65
+    "count": 47
    },
    {
     "pair": "#a8a196 on #18191c",
     "ratio": 6.87,
-    "count": 259
+    "count": 470
    },
    {
     "pair": "#e0a458 on #2a2620",
@@ -24,22 +24,22 @@
    {
     "pair": "#a8a196 on #121315",
     "ratio": 7.26,
-    "count": 30
+    "count": 73
    },
    {
     "pair": "#e0a458 on #202226",
     "ratio": 7.3,
-    "count": 12
+    "count": 8
    },
    {
     "pair": "#e0a458 on #18191c",
     "ratio": 8.05,
-    "count": 1
+    "count": 6
    },
    {
     "pair": "#e0a458 on #121315",
     "ratio": 8.52,
-    "count": 1
+    "count": 5
    },
    {
     "pair": "#e6e1d6 on #2a2620",
@@ -49,24 +49,29 @@
    {
     "pair": "#e6e1d6 on #202226",
     "ratio": 12.22,
-    "count": 518
+    "count": 440
    },
    {
     "pair": "#e6e1d6 on #18191c",
     "ratio": 13.48,
-    "count": 636
+    "count": 691
    },
    {
     "pair": "#e6e1d6 on #121315",
     "ratio": 14.26,
-    "count": 45
+    "count": 76
+   },
+   {
+    "pair": "#121315 on #e6e1d6",
+    "ratio": 14.26,
+    "count": 4
    }
   ],
   "nonText": [
    {
     "pair": "#a8a196 on #18191c",
     "ratio": 6.87,
-    "count": 98
+    "count": 23
    },
    {
     "pair": "#e0a458 on #2a2620",
@@ -74,9 +79,14 @@
     "count": 1
    },
    {
+    "pair": "#a8a196 on #121315",
+    "ratio": 7.26,
+    "count": 24
+   },
+   {
     "pair": "#e0a458 on #18191c",
     "ratio": 8.05,
-    "count": 13
+    "count": 1
    }
   ]
  },
@@ -95,7 +105,7 @@
    {
     "pair": "#a8a196 on #18191c",
     "ratio": 6.87,
-    "count": 427
+    "count": 746
    },
    {
     "pair": "#e0a458 on #2a2620",
@@ -105,7 +115,7 @@
    {
     "pair": "#a8a196 on #121315",
     "ratio": 7.26,
-    "count": 120
+    "count": 136
    },
    {
     "pair": "#e0a458 on #202226",
@@ -115,12 +125,12 @@
    {
     "pair": "#e0a458 on #18191c",
     "ratio": 8.05,
-    "count": 8
+    "count": 12
    },
    {
     "pair": "#e0a458 on #121315",
     "ratio": 8.52,
-    "count": 4
+    "count": 8
    },
    {
     "pair": "#e6e1d6 on #2a2620",
@@ -130,24 +140,29 @@
    {
     "pair": "#e6e1d6 on #202226",
     "ratio": 12.22,
-    "count": 1714
+    "count": 1594
    },
    {
     "pair": "#e6e1d6 on #18191c",
     "ratio": 13.48,
-    "count": 1111
+    "count": 1241
    },
    {
     "pair": "#e6e1d6 on #121315",
     "ratio": 14.26,
-    "count": 138
+    "count": 142
+   },
+   {
+    "pair": "#121315 on #e6e1d6",
+    "ratio": 14.26,
+    "count": 4
    }
   ],
   "nonText": [
    {
     "pair": "#a8a196 on #18191c",
     "ratio": 6.87,
-    "count": 94
+    "count": 38
    },
    {
     "pair": "#e0a458 on #2a2620",
@@ -155,9 +170,14 @@
     "count": 1
    },
    {
+    "pair": "#a8a196 on #121315",
+    "ratio": 7.26,
+    "count": 20
+   },
+   {
     "pair": "#e0a458 on #18191c",
     "ratio": 8.05,
-    "count": 12
+    "count": 4
    }
   ]
  }

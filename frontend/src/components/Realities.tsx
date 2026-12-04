@@ -54,7 +54,8 @@ export function Realities({ report, wb, sel }: { report: Report; wb: Workbench; 
   const baseNote = (s: Suite) => { const b = base(s); return `${report.evidence_payload.scenarios[s].requirements[cur.requirement].claim.length} claimed tests; ${b.samples.length} stability samples${b.reason ? `; ${b.reason}` : ""}`; };
   const mutNote = (r: ExecutionResult) => `${CLASS_LABEL[OUTCOME_CLASS[r.outcome]]}${r.reason ? `; ${r.reason}` : ""}`;
   const tile = (key: string, s: Suite, cls: "detected" | "survivor" | "inconclusive" | "not-executed", code: string, note: string, strong: boolean) => (
-    <div key={key} className={`tile${sel.suite !== "both" && suites.includes(s) ? " sel" : ""}${strong ? " strong" : ""}`}>
+    <div key={key} className={`tile t-${cls}${sel.suite !== "both" && suites.includes(s) ? " sel" : ""}${strong ? " strong" : ""}`}>
+      <span className="tl">{strong ? "Mutated code" : "Original code"} · {s === "weak" ? "weak suite" : "improved suite"}</span>
       <Glyph cls={cls} /><span className="outcome">{code}</span>
       <span className="note">{note}</span>
     </div>

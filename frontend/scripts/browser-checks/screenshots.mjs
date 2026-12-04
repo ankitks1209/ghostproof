@@ -2,11 +2,13 @@ import puppeteer from "puppeteer-core";
 import { mkdirSync } from "node:fs";
 const out = "/tmp/gp-final"; mkdirSync(out, { recursive: true });
 const b = await puppeteer.launch({ executablePath: "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome", headless: "new", args: ["--no-sandbox"] });
-const open = async (w, h) => { const p = await b.newPage(); await p.setViewport({ width: w, height: h }); await p.goto(process.env.APP_URL, { waitUntil: "networkidle0" }); await p.waitForSelector(".dna button.cell"); return p; };
+const open = async (w, h) => { const p = await b.newPage(); await p.setViewport({ width: w, height: h }); await p.goto(process.env.APP_URL, { waitUntil: "networkidle0" }); await p.waitForSelector(".dna button.cell"); await new Promise(r => setTimeout(r, 1600)); return p; };
 const tab = (p, name) => p.evaluate((n) => [...document.querySelectorAll("[role=tab]")].find((x) => x.textContent.trim() === n).click(), name);
 let p = await open(1440, 900);
 await p.screenshot({ path: `${out}/workbench-1440-viewport.png` });
 await p.screenshot({ path: `${out}/workbench-1440-full.png`, fullPage: true });
+await p.click(".guide"); await new Promise(r => setTimeout(r, 900)); await p.screenshot({ path: `${out}/selected-counterfactual-1440.png` });
+const dockEl = await p.$(".dock"); await dockEl.screenshot({ path: `${out}/evidence-flow-1440.png` });
 await p.evaluate(() => document.querySelector('input[name=view][value=mutated]').click());
 await new Promise(r => setTimeout(r, 400));
 const lens = await p.$("#region-lens"); await lens.screenshot({ path: `${out}/ghost-lens-mutated-1440.png` });
@@ -19,5 +21,7 @@ p = await open(768, 1024); await p.screenshot({ path: `${out}/workbench-768-full
 p = await open(390, 844);
 await p.screenshot({ path: `${out}/workbench-390-viewport.png` });
 await p.screenshot({ path: `${out}/workbench-390-full.png`, fullPage: true });
+await p.click(".guide"); await new Promise(r => setTimeout(r, 900)); await p.screenshot({ path: `${out}/selected-counterfactual-390.png` });
+await p.evaluate(() => window.scrollTo(0, 0));
 for (const t of ["Realities", "Flow", "More"]) { await tab(p, t); await new Promise(r => setTimeout(r, 250)); await p.evaluate(() => window.scrollTo(0, document.querySelector("#main").offsetTop - 10)); await p.screenshot({ path: `${out}/tab-390-${t}.png`, fullPage: false }); }
 await b.close();
