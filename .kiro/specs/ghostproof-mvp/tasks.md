@@ -457,18 +457,19 @@ Note: earlier work on the Frontend report model and accessible tables after task
     - Evidence: local dry-run results.
     - _Requirements: 19.4, 19.5, 19.6, 19.7_
 
-  - [ ] 17.2 Checkpoint — Execute Gate B [HUMAN]
+  - [x] 17.2 Checkpoint — Execute Gate B [HUMAN]
     - A human deploys the Backend to Render Free and the Frontend to Cloudflare Pages, runs `docs/feasibility/gate-b.md`, and records results in `docs/feasibility/gate-b-results.md`: reference Run duration versus the 60 s target, aggregate peak memory versus 450 MB, Report size, 409 rejection, release compatibility, hosted-versus-CLI `identical`, cold start and recovery after hibernation (or the reason it could not be measured), and Frontend reachability while the Backend sleeps. Results are labeled as measurements of one deployment, not benchmarks.
     - Stop: if any item fails, stop the affected work and request a human deployment decision.
-    - Status 2026-12-04: automated hosted measurements are recorded in `docs/feasibility/gate-b-results.md` (revision `36a5c8b`). The owner accepted the 61.41 s, 66.93 s and 66 s runs as design-target deviations. A decision proposal is in `docs/feasibility/gate-b-decision-proposal.md`. Cold start, recovery, Frontend-while-asleep, the browser live run and the zero-cost re-check are pending: `docs/feasibility/gate-b-manual-runbook.md`. Not ticked: a human records the Gate B decision.
+    - Status 2026-12-04: automated hosted measurements are recorded in `docs/feasibility/gate-b-results.md` (revision `36a5c8b`). The owner accepted the 61.41 s, 66.93 s and 66 s runs as design-target deviations. A decision proposal is in `docs/feasibility/gate-b-decision-proposal.md`. Cold start, recovery, Frontend-while-asleep, the browser live run and the zero-cost re-check are pending: `docs/feasibility/gate-b-manual-runbook.md`. Decision recorded by the owner on 2026-12-04: PASS with documented exceptions (Option A). Cold start and recovery are NOT MEASURED with the Requirement 19.6 reason recorded, and reachability while the Backend is in confirmed hibernation (19.10) is unobserved and accepted by the owner. The zero-cost re-check was confirmed by the owner.
     - Ensure all tests pass, ask the user if questions arise.
     - _Requirements: 19.4–19.8, 19.10_
 
-  - [ ] 17.3 Record the validated limits
+  - [x] 17.3 Record the validated limits
     - Depends: 17.2.
     - Scope: after human approval of the measured values, write Execution_Timeout, Run_Deadline (bounded maximum from measurement), health wait, memory limit, and retention budget into `ghostproof/engine/config.py` defaults and `docs/limits.md`, each with its source measurement. Update the Frontend health wait constant to match.
     - Done when: defaults match the approved values and tests still pass.
     - Stop: do not change any default without the human's approval of the measured values.
+    - Done 2026-12-04 by owner decision: no default changed. `docs/limits.md` records every value in use with its evidence. The health wait (90 s) and the retention budget (25 MiB, from the design) have no measurement and are not claimed as validated. No code change, so the measured Backend revision `36a5c8b` and Frontend `de60313` stay as deployed.
     - _Requirements: 19.9_
 
 ### Phase 7 — Quality Assurance and Release

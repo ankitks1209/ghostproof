@@ -1,6 +1,6 @@
-# Release readiness (prepared 2026-12-04, UTC)
+# Release readiness (updated 2026-12-04 after the Gate B decision)
 
-An agent prepared this page from files and public pages. It sends no request to the hosted Backend. The Gate B decision, Task 17.3, the video and the Devpost submission are human tasks and are not done here.
+An agent prepared this page from files and public pages. It sends no request to the hosted Backend. The Gate B decision was made by the project owner (PASS with documented exceptions, 2026-12-04). The video and the Devpost submission are human tasks and are not done here.
 
 ## Frozen and preserved
 
@@ -28,18 +28,27 @@ An agent prepared this page from files and public pages. It sends no request to 
 | Tests | 532 Python tests collected; 39 Frontend tests passed; evidence integrity check passed (last run at `32243f2`) | CI and local runs |
 | Documentation | README, `docs/architecture.md`, `docs/limitations.md`, `docs/threat-model.md`, `docs/reproducibility.md`, `docs/verification-matrix.md`, `docs/submission/*` | repository |
 
-## Not verified (human-only or not yet measured)
+## Gate B decision (owner, 2026-12-04)
 
-| Item | Why it is open |
+PASS with documented exceptions. Details: `docs/feasibility/gate-b-results.md`. Task 17.2 and 17.3 are ticked in `tasks.md`; no runtime default was changed (`docs/limits.md`).
+
+## Not measured, not claimed (owner accepted)
+
+| Item | Reason |
 |---|---|
-| Confirmed cold start, recovery after hibernation, Frontend while the Backend sleeps, zero-cost re-check | The first idle attempt gave a 1.10 s first-request latency, so hibernation is not established. Needs a verified idle window and dashboards: `docs/feasibility/gate-b-manual-runbook.md`. |
-| Browser live run | Observed on 2026-12-04 and compared `identical` (`docs/feasibility/gate-b-hosted-evidence-cycle1/`). Chrome version, counts shown and console output were not supplied. |
-| Gate B decision and Task 17.3 | Need the owner's decision and approval of measured values. |
-| Demo video (under 3 minutes) and its link in the README and Devpost | Not recorded. Script: `docs/submission/demo-walkthrough.md`. |
-| Devpost form, eligibility terms, category and deadline | The hackathon rules are not in the repository, so eligibility is not checked here. Read the Devpost page and confirm account, team, category and the current deadline yourself. |
-| Hosted Frontend with the Backend asleep | Only the runbook step 9 shows it. |
-| Rendered design review by the owner | Accepted by the owner for the deployed build. |
+| Cold-start time and recovery after hibernation (19.6) | Hibernation could not be established (first request took 1.10 s). The reason is recorded, as Requirement 19.6 allows. |
+| Frontend reachability while the Backend is in confirmed hibernation (19.10) | Not observed on production. Partial in the matrix. |
+| Health wait (90 s) and report retention budget (25 MiB, from the design) | No measurement. Not claimed as validated. |
+| Zero-cost re-check | Confirmed by the owner. No capture is stored in the repository. |
+| Chrome version and console output of the browser live run | Not supplied. |
 | Browsers other than Chrome, screen reader testing | Not done. WCAG 2.2 AA stays a target. |
+
+## Still open (human)
+
+| Item | Note |
+|---|---|
+| Demo video (under 3 minutes) and its link in the README and Devpost | Script: `docs/submission/demo-walkthrough.md`. |
+| Devpost form, eligibility terms, category and deadline | The hackathon rules are not in the repository. Check the Devpost page. |
 
 ## Deadline note
 

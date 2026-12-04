@@ -31,7 +31,7 @@ Saved files, with checksums: `docs/feasibility/gate-b-hosted-evidence/` (see its
 | Recovery after hibernation | 19.6 | NOT MEASURED as recovery (run observed) | A Run started one minute after the request above completed 22 of 22, `identical` to the CLI and recorded reports, 409 matched, client-observed 66.93 s | `docs/feasibility/gate-b-hosted-evidence-cycle1/recovery/` | Hibernation was not established, so this is a second hosted run on the same revision, not a recovery measurement. See the additional runs below. |
 | Frontend reachable while the Backend sleeps | 19.10 | NOT MEASURED | | | Step 9, in a private window during sleep. |
 | Browser live run and download identical | 17, 18 | observed, meets (owner-run) | Live run from `https://ghostproof.pages.dev` in Chrome, completed. Downloaded Report: Evidence_Hash `31c51b18…`, `evidence_source` live, 34,240 B, `identical` to the recorded report | `docs/feasibility/gate-b-hosted-evidence-cycle1/browser/` | Chrome version, the execution counts shown and the console output were not supplied, so they are not recorded. 66 s between recorded timestamps (20:02:05Z to 20:03:11Z). |
-| Zero-cost eligibility re-check | 20.6 | NOT MEASURED | | | Step 10. |
+| Zero-cost eligibility re-check | 20.6 | confirmed by the owner (2026-12-04) | Render Free and Cloudflare Free, no payment method or add-on, as confirmed by the owner | none stored in the repository | Owner confirmation. The agent cannot see the dashboards and has no capture of them. |
 
 Observation, not a failure: the Report `run_id` (`490f058e-40c7-4eb7-8868-6ab0d62159d3`) differs from the API run id (`e0a8024b-...`). The engine generates the Report id. `run_id` is in the unhashed `run_metadata`. No code was changed.
 
@@ -61,14 +61,16 @@ Restart indicator, not a timed measurement: the lifetime peak was 111,538,176 B 
 | 2026-12-04 | The 61.41 s client-observed run (about 1.4 s over the 60 s design target) is accepted as a **documented design-target deviation**, not a failure of a mandatory acceptance criterion. | Given by the project owner in the release instruction. It holds only while the mandatory limits are met. Measured so far: no execution timed out (Execution_Timeout 30 s), the Run finished far inside the Run_Deadline (10 min, provisional), memory 111,538,176 B against 450,000,000 B with sufficient cgroup evidence, 409 `busy` matched, hosted Evidence_Payload identical to the CLI and to the recorded report. The zero-cost re-check is not measured yet, so the acceptance is conditional on it. The deviation is disclosed wherever the duration is quoted. |
 | 2026-12-04 (later) | The 66.93 s client-observed run and the 66 s (between recorded timestamps) browser run are accepted as documented design-target deviations too, not mandatory acceptance failures. This covers all three measured durations: 61.41 s, 66.93 s and 66 s. | Same condition as above: the mandatory limits hold (they do in all three runs) and the deviation is disclosed wherever a duration is quoted. If genuine hibernation cannot be established, the cold-start and hibernation-specific checks stay NOT MEASURED. Nothing is passed on their behalf. |
 
-The Gate B decision is prepared for review in `docs/feasibility/gate-b-decision-proposal.md`. This does not pass Gate B. A confirmed cold start, recovery after hibernation, Frontend reachability while the Backend sleeps and the zero-cost re-check are still NOT MEASURED. The browser live run was observed (see above). Run them in the order in `docs/feasibility/gate-b-manual-runbook.md`.
+The Gate B decision is recorded under "Decision" below. A confirmed cold start, recovery after hibernation and Frontend reachability while the Backend is in confirmed hibernation remain NOT MEASURED and are not represented as verified. The browser live run was observed (see above).
 
 ## Decision
 
+Recorded from the project owner's instruction on 2026-12-04, after the proposal in `docs/feasibility/gate-b-decision-proposal.md`.
+
 | Field | Value |
 |---|---|
-| Gate B outcome (PASS / FAIL) | |
-| Decided by (human) | |
-| Date | |
-| If FAIL: affected work stopped and deployment decision requested (Requirement 19.8) | |
-| Notes | |
+| Gate B outcome (PASS / FAIL) | **PASS with documented exceptions** (Option A) |
+| Decided by (human) | Project owner |
+| Date | 2026-12-04 (UTC) |
+| If FAIL: affected work stopped and deployment decision requested (Requirement 19.8) | Not applicable. No mandatory criterion with a measurement failed. |
+| Notes | Mandatory criteria met: three hosted reference Runs, 22 of 22 each; hosted Evidence_Payload identical to the CLI and to the recorded report; 409 `busy` with the matching run id; release compatibility; lifetime memory peaks of 111,538,176 B and 106,057,728 B against 450,000,000 B with sufficient evidence; the zero-cost re-check for Render and Cloudflare, **confirmed by the owner** (no dashboard capture is stored in the repository, and the agent cannot see the dashboards). Accepted deviations: durations of 61.41 s, 66.93 s and 66 s against the 60 s design target. Not measured, with the owner's explicit acceptance: cold start and recovery after hibernation, because hibernation could not be established (Requirement 19.6 allows a recorded reason; the reason is above), and Frontend reachability while the Backend is in confirmed hibernation (Requirement 19.10, which has no "or the reason" clause, so this item passes only through the owner's acceptance and stays Partial in the matrix). Observed, not verified as a cold start: a first-request latency of 1.102882 s. Measurements of one deployment on one day, not benchmarks. Task 17.3: existing defaults retained, recorded in `docs/limits.md`, unmeasured limits not claimed as validated. |

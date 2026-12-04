@@ -34,12 +34,12 @@ def test_every_cited_file_exists():
 
 
 def test_gaps_are_listed_not_hidden():
-    for cid in ("19.6", "19.9"):
-        assert m.E[cid][0] == "G", cid          # Gate B items stay Pending until the human records them
+    assert m.E["19.6"][0] == "N" and m.E["19.6"][2]      # not measured, with the reason; never marked verified
+    assert m.E["19.10"][0] == "P" and m.E["19.9"][0] == "P"
     for cid in ("15.1", "19.4", "19.5", "19.7"):
-        assert m.E[cid][0] == "M" and m.E[cid][2], cid   # measured on the hosted deployment, decision still pending
-    for cid in ("5.7", "5.8", "8.9", "13.3", "15.8", "17.11", "18.4", "18.8", "18.9", "18.10", "19.8", "19.10", "20.3", "20.4"):
-        assert m.E[cid][0] in ("P", "G") and m.E[cid][2], cid   # partial entries must say what is missing
+        assert m.E[cid][0] == "M" and m.E[cid][2], cid   # measured on the hosted deployment
+    for cid in ("5.7", "5.8", "8.9", "13.3", "15.8", "17.11", "18.4", "18.8", "18.9", "18.10", "19.10"):
+        assert m.E[cid][0] in ("P", "N") and m.E[cid][2], cid   # partial entries must say what is missing
     assert all(m.E[c][1] for c in m.E)
 
 
@@ -50,6 +50,7 @@ def test_hosted_historical_evidence_is_never_the_only_evidence_for_a_verified_st
             assert status != "T" or "tests/" in evidence, cid
 
 
-def test_matrix_mentions_that_gate_b_is_not_passed():
+def test_matrix_states_the_gate_b_decision_and_its_exceptions():
     text = (ROOT / "docs" / "verification-matrix.md").read_text()
-    assert "Gate B is **not** passed" in text
+    assert "PASS with documented exceptions" in text
+    assert "not represented as verified" in text.lower() or "Not represented as verified" in text

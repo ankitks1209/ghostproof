@@ -62,11 +62,14 @@ Kiro, Python 3.12, pytest, Hypothesis, FastAPI, React, TypeScript, Vite, IBM Ple
 - Public application: https://ghostproof.pages.dev
 - Repository: https://github.com/ankitks1209/ghostproof (public, MIT)
 - Demo video: [add after recording]
+- Gate B record: https://github.com/ankitks1209/ghostproof/blob/main/docs/feasibility/gate-b-results.md
 - CI: https://github.com/ankitks1209/ghostproof/actions
 
 ## Statements to keep accurate
 
 - It measures detection by the claimed tests on one synthetic example. It does not prove correctness, coverage or authenticity, and it does not say a surviving mutant is a real bug.
-- The hosted measurements are one deployment on one day (2026-12-04, Backend revision `36a5c8b`, Frontend `de60313`). Three hosted runs completed 22 of 22 executions with the same Evidence_Hash and `identical` comparisons. They took 61.41 s, 66.93 s and 66 s against a 60 s design target, and the owner accepted these as documented deviations. The cgroup lifetime memory peak was 106 to 112 MB against a 450 MB limit. Cold start and recovery after hibernation were not measured, because hibernation could not be established. Say Gate B passed only if you have recorded that decision (`docs/feasibility/gate-b-decision-proposal.md`).
+- The hosted measurements are one deployment on one day (2026-12-04, Backend revision `36a5c8b`, Frontend `de60313`), not benchmarks. Gate B was decided by the project owner: PASS with documented exceptions. Three hosted runs completed 22 of 22 executions with the same Evidence_Hash and `identical` comparisons, including a report downloaded from a live run in the browser. They took 61.41 s, 66.93 s and 66 s against a 60 s design target, accepted as documented deviations. The cgroup lifetime memory peak was 106 to 112 MB against a 450 MB limit. The zero-cost re-check was confirmed by the owner.
+- Do not say that cold start, recovery after hibernation, or reachability of the page while the Backend is asleep were measured. They were not: hibernation could not be established. The owner accepted the recorded reason (Requirement 19.6) and the limitation (Requirement 19.10).
+- Runtime limits were not re-tuned. The 90 s health wait and the 25 MiB report retention budget were not validated by measurement (`docs/limits.md`).
 - WCAG 2.2 AA is the target, not a certification. Automated checks found no violations in Chrome. No screen reader was used.
 - The controlled challenge was not a blind experiment.

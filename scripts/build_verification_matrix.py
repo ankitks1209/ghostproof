@@ -5,7 +5,7 @@ Usage:
     .venv/bin/python scripts/build_verification_matrix.py --check  # fail if the file is stale
 
 Status values are deliberate. "Verified" needs evidence in the repository. A criterion that is only partly covered is
-"Partial" with the gap named. Hosted measurements that the human has not recorded are "Pending". Nothing is marked
+"Partial" with the gap named. Hosted checks that were not taken are "Not measured" with the reason. Owner confirmations without an artifact are labelled as such. Nothing is marked
 verified because it is plausible.
 """
 
@@ -20,7 +20,7 @@ OUT = ROOT / "docs" / "verification-matrix.md"
 
 STATUS = {
     "T": "Verified (test)", "C": "Verified (CI)", "B": "Verified (local browser)", "H": "Verified (human, Gate A)",
-    "D": "Documented", "P": "Partial", "G": "Pending (Gate B)", "M": "Measured (hosted, decision pending)",
+    "D": "Documented", "P": "Partial", "N": "Not measured (reason recorded)", "M": "Measured (hosted, Gate B decided)", "O": "Confirmed by the owner (no artifact)",
 }
 
 # short names for evidence files
@@ -117,7 +117,7 @@ add("13.6", "C", f"{F['cli']} (metadata-only differences compare identical), {CI
 add("14.1 14.2 14.3", "T", f"{F['api']} (invalid, extra-field and unknown-fixture requests start nothing)")
 add("14.4 14.5", "T", f"{F['api']} (exactly six operations, no input selects code)")
 add("14.6 14.7 14.8 14.9", "D", f"{F['tm']}, {F['rd']}, {F['lim']}, the Limitations panel in the Frontend ({F['ui']})")
-add("15.1", "M", f"{F['ctl']}, {F['api']}, docs/feasibility/gate-b-results.md", "Hosted: 202 in 0.418 s against the 2 s provisional limit, one client, one day. The Gate B decision is not recorded.")
+add("15.1", "M", f"{F['ctl']}, {F['api']}, docs/feasibility/gate-b-results.md", "Hosted: 202 in 0.418 s and 0.411 s against the 2 s provisional limit, one client, one day.")
 add("15.2 15.3 15.4 15.6 15.7 15.13", "T", f"{F['ctl']}, {F['api']}")
 add("15.5", "T", f"{F['orch']} (deadline exhaustion), {F['ctl']} (failed Run keeps its Report)")
 add("15.8", "P", f"{F['ctl']}", "State lives in process memory by construction (no persistence code). No test asserts the absence of storage.")
@@ -154,19 +154,19 @@ add("18.14", "T", f"{F['fsnap']}, {F['snap']} (a failed snapshot never invalidat
 add("18.15", "D", f"{F['ui']}, {F['rc']}, {F['lim']}")
 # --- Requirement 19
 add("19.1 19.2 19.3", "H", f"{F['ga']} (human decision PASS, A1 to A10)")
-add("19.4", "M", f"docs/feasibility/gate-b-results.md, scripts/gate_b.py", "Script run once against the hosted Backend. Manual steps 6 to 10 are not measured. The Gate B decision is not recorded.")
-add("19.5", "M", f"docs/feasibility/gate-b-results.md, docs/feasibility/gate-b-hosted-evidence/gate-b-results.json", "Hosted: memory 111,538,176 B, size 34,240 B, 409 matched, compatible, identical to CLI. Decision not recorded.")
-add("19.6", "G", F["gb"], "Cold start and recovery are manual steps 7 and 8. A first request after attempted inactivity took 1.10 s (observed latency, hibernation not established), so neither is measured.")
-add("19.7", "M", f"docs/feasibility/gate-b-results.md", "Memory limit met. Duration 61.41 s against the 60 s target is three measured durations (61.41 s, 66.93 s, 66 s) are target deviations accepted by the owner on 2026-12-04. Gate B decision not recorded.")
-add("19.8", "P", f"{F['ga']}", "No Gate A item failed. Gate B is not yet run, so the stop rule has not been tested.")
-add("19.9", "G", "ghostproof/engine/config.py (values are provisional defaults)", "Task 17.3 waits for the human decision on Gate B.")
-add("19.10", "P", f"{F['axe']} (recorded evidence loads with no Backend)", "Reachability while the hosted Backend sleeps is Gate B manual step 9.")
+add("19.4", "M", "docs/feasibility/gate-b-results.md, scripts/gate_b.py, docs/feasibility/gate-b-hosted-evidence-cycle1", "Gate B executed against the hosted Backend: script runs, browser live run observed, owner decision PASS with documented exceptions on 2026-12-04. Cold start, recovery after hibernation and sleeping-Backend reachability were not measured (see 19.6 and 19.10).")
+add("19.5", "M", "docs/feasibility/gate-b-results.md, docs/feasibility/gate-b-hosted-evidence/gate-b-results.json, docs/feasibility/gate-b-hosted-evidence-cycle1/recovery/gate-b-results.json", "Three hosted runs: size 34,240 B, 409 matched, compatible, identical to the CLI and recorded reports, lifetime memory peaks 111,538,176 B and 106,057,728 B (upper bounds, not per request).")
+add("19.6", "N", "docs/feasibility/gate-b-results.md, docs/feasibility/gate-b-hosted-evidence-cycle1/first-request-latency.txt", "Not measured. Reason recorded: hibernation could not be established (a first request after attempted inactivity took 1.10 s, an observed latency). Requirement 19.6 allows a reason in place of a measurement. The owner accepted this on 2026-12-04.")
+add("19.7", "M", "docs/feasibility/gate-b-results.md", "Memory limit met. The measured durations 61.41 s, 66.93 s and 66 s against the 60 s design target are target deviations accepted by the owner on 2026-12-04. Recorded as measurements of one deployment, not benchmarks.")
+add("19.8", "D", "docs/feasibility/gate-b-results.md, docs/feasibility/gate-b-decision-proposal.md", "No Gate A or Gate B item with a measurement failed, so the stop rule was not triggered. The owner decided Gate B on 2026-12-04.")
+add("19.9", "P", "docs/limits.md, ghostproof/engine/config.py (defaults unchanged)", "Values in use are recorded with their evidence in docs/limits.md and no default was changed. The health wait (90 s) and the 25 MiB retention budget have no measurement and are not claimed as validated.")
+add("19.10", "P", f"{F['axe']} (recorded evidence loads with no Backend)", "Not observed on production while the Backend was in confirmed hibernation. The site is static and was reachable, and the no-Backend path was checked locally. The owner accepted this limitation on 2026-12-04. Requirement 19.10 has no reason clause, so it is not marked verified.")
 # --- Requirement 20
 add("20.1 20.2", "C", f"{F['ci']} (frontend build), frontend/src/api/client.ts (VITE_API_BASE_URL)")
-add("20.3", "P", f"{F['render']}, {F['gbh']} (human-reported hosted run at 0c2b723)", "The final release deployment is not yet confirmed.")
-add("20.4", "P", f"{F['pk']} (isolated local wheel contains every fixture file)", "Verified locally on macOS. The hosted build is the remaining check.")
+add("20.3", "M", f"{F['render']}, docs/feasibility/gate-b-hosted-evidence-cycle1/recovery/hosted-report.json", "The hosted Reports record Python 3.12.16 on Linux from the single-worker service defined in render.yaml. A Backend revision was measured on one day.")
+add("20.4", "M", f"{F['pk']}, docs/feasibility/gate-b-results.md", "The deployed Backend ran the reference experiment, so its artifact contains the bundled Fixture. Also verified locally with an isolated wheel.")
 add("20.5", "D", f"{F['render']}, deploy/")
-add("20.6", "H", f"{F['ga']} (A10 human billing verification)", "To be re-checked at Gate B (step 10).")
+add("20.6", "O", f"{F['ga']} (A10 human billing verification), docs/feasibility/gate-b-results.md", "Re-checked at Gate B: the owner confirmed Render Free and Cloudflare Free with no payment method or add-on on 2026-12-04. No capture is stored in the repository.")
 # --- Requirement 21
 add("21.1 21.2 21.3", "T", f"{F['demo']}, {F['rec']}, {F['fx']}, {F['gbh']} (human-reported hosted agreement)")
 
@@ -209,8 +209,11 @@ def render() -> str:
         "| Verified (human, Gate A) | Recorded by the human in `docs/feasibility/gate-a-results.md`. |",
         "| Documented | A required statement exists in the named document. |",
         "| Partial | Some of the criterion is verified. The note names what is not. |",
-        "| Measured (hosted, decision pending) | Measured on the hosted deployment on one day (`docs/feasibility/gate-b-results.md`). The human has not recorded the Gate B decision. Gate B is **not** passed. |",
-        "| Pending (Gate B) | Needs hosted measurements that the human has not recorded yet. Gate B is **not** passed. |",
+        "| Measured (hosted, Gate B decided) | Measured on the hosted deployment on one day (`docs/feasibility/gate-b-results.md`). Not a benchmark. |",
+        "| Not measured (reason recorded) | The check was not taken. The reason is in the note. Not represented as verified. |",
+        "| Confirmed by the owner (no artifact) | The project owner confirmed it. The repository holds no capture. |",
+        "",
+        "**Gate B** was decided by the project owner on 2026-12-04: **PASS with documented exceptions** (`docs/feasibility/gate-b-results.md`). The exceptions are the three duration deviations (61.41 s, 66.93 s, 66 s against 60 s), the cold-start and recovery checks that were not measured (19.6), and the unobserved frontend reachability during confirmed hibernation (19.10, Partial).",
         "",
         f"Totals over {len(all_ids)} criteria: " + "; ".join(f"{k} {v}" for k, v in sorted(counts.items(), key=lambda kv: -kv[1])) + ".",
         "",

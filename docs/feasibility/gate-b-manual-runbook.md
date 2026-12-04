@@ -97,3 +97,7 @@ Stop and report it. Do not retry inside an idle window and do not tune anything.
 The owner ran step 7, step 8 and step 6. Results and files: `docs/feasibility/gate-b-hosted-evidence-cycle1/`. The step 7 request took 1.10 s, which is what a running service gives, so it is recorded as an observed first-request latency and not as a cold start. Step 8 and step 6 completed and compared `identical`. Steps 9 and 10 and a confirmed cold start remain.
 
 How to tell a real cold start next time: the single `curl` in step 7 should take clearly longer than a warm request (a warm `/health` took 0.4 to 1.1 s in these runs). A total of several seconds or more, or a failure or timeout followed by success, is evidence that the service was asleep. Also keep the `date -u` lines in the saved output, so the file has its own timestamps. Any request before the idle window ends, from anyone, invalidates it.
+
+## Closed by the owner decision (2026-12-04)
+
+The owner decided Gate B as PASS with documented exceptions. Steps 7 (cold start), 8 (recovery after hibernation) and 9 (Frontend while the Backend sleeps) were not completed as measurements and are accepted as NOT MEASURED with the reasons in `docs/feasibility/gate-b-results.md`. Step 10 was confirmed by the owner. This runbook is kept for anyone who wants to measure them later.
