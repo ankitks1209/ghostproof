@@ -286,3 +286,31 @@ def test_reverify_clean_and_after_tampering(tmp_path):
     (d / PROD).write_bytes(SRC)
     (d / "stray.py").write_text("")
     assert reverify(fx)[0].reason == "file not in Allowed_Files"
+
+
+# --- bytecode caches are not fixture content -----------------------------------------------------
+def test_pycache_directories_are_ignored(tmp_path):
+    d, _ = make(tmp_path)
+    (d / "payment" / "__pycache__").mkdir()
+    (d / "payment" / "__pycache__" / "retry.cpython-312.pyc").write_bytes(b"\x00junk")
+    (d / "__pycache__").mkdir()
+    (d / "__pycache__" / "x.pyc").write_bytes(b"x")
+    fx, ex = load(tmp_path)
+    assert ex == [] and list(fx) == ["demo"]
+    assert reverify(fx["demo"]) == []
+
+
+def test_symlink_named_pycache_pointing_outside_is_still_excluded(tmp_path):
+    root = tmp_path / "fx"
+    root.mkdir()
+    out = tmp_path / "out"
+    out.mkdir()
+    d, _ = make(root)
+    os.symlink(out, d / "__pycache__")
+    assert reasons(load(root)[1]) == [("__pycache__", "symbolic link outside fixture root")]
+
+
+def test_a_file_named_pycache_is_not_ignored(tmp_path):
+    d, _ = make(tmp_path)
+    (d / "__pycache__").write_text("not a directory")
+    assert reasons(load(tmp_path)[1]) == [("__pycache__", "file not in Allowed_Files")]

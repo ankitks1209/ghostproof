@@ -59,6 +59,19 @@ ENV_TEMPLATE: dict[str, str] = {
 }
 
 
+# Child processes that could not be reaped after SIGKILL (termination_failed). The Backend keeps its
+# Run slot held until poll_unreaped() returns 0.
+_UNREAPED: list[subprocess.Popen] = []
+_UNREAPED_LOCK = threading.Lock()
+
+
+def poll_unreaped() -> int:
+    """Number of children that still have not exited. Reaps the ones that have."""
+    with _UNREAPED_LOCK:
+        _UNREAPED[:] = [p for p in _UNREAPED if p.poll() is None]
+        return len(_UNREAPED)
+
+
 class UnsupportedPlatform(RuntimeError):
     error_code = "unsupported_platform"
 
@@ -301,6 +314,9 @@ def execute(
                 proc.wait(timeout=cfg.reap_wait_s)
             except subprocess.TimeoutExpired:
                 pass
+        if proc is not None and proc.poll() is None:
+            with _UNREAPED_LOCK:
+                _UNREAPED.append(proc)
         if proc is not None:
             for stream, reader in ((proc.stdout, readers[0] if readers else None), (proc.stderr, readers[1] if len(readers) > 1 else None)):
                 if stream is None:

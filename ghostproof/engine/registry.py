@@ -79,6 +79,10 @@ def _scan(root: Path) -> tuple[set[str], list[str]]:
     escapes: list[str] = []
     real_root = os.path.realpath(root)
     for dirpath, dirnames, filenames in os.walk(root, followlinks=False):
+        # Interpreter bytecode caches (created by `pip install`, compileall or an in-process import) are not
+        # fixture content: they are never copied into a Disposable_Copy and never executed. Only real
+        # directories are skipped, so a symbolic link named __pycache__ is still checked.
+        dirnames[:] = [d for d in dirnames if not (d == "__pycache__" and not os.path.islink(os.path.join(dirpath, d)))]
         for name in [*dirnames, *filenames]:
             full = os.path.join(dirpath, name)
             rel = os.path.relpath(full, root).replace(os.sep, "/")

@@ -343,8 +343,8 @@ All times are IST. These are proposed planning targets, not commitments.
 
 ### Phase 3 — Backend API
 
-- [ ] 12. Implement the Backend
-  - [ ] 12.1 Implement the Run_Controller
+- [x] 12. Implement the Backend
+  - [x] 12.1 Implement the Run_Controller
     - Objective: atomic single-Run admission and bounded retention.
     - Depends: 11.2.
     - Scope: `RunController` class in `ghostproof/backend/app.py`: `threading.Lock` compare-and-set on `active_run`; one background worker thread calling `run_fixture` with `evidence_source="live"`; progress counts; slot cleared in `finally` after the engine returns; held slot after `termination_failed` until a reaper sees the child exit; no queue; keep at most five terminal live Reports within the 25 MiB budget, oldest evicted first, active Run never evicted; memory-only state.
@@ -352,7 +352,7 @@ All times are IST. These are proposed planning targets, not commitments.
     - Evidence: unit test output.
     - _Requirements: 15.1–15.3, 15.5, 15.8, 15.10–15.12_
 
-  - [ ] 12.2 Implement the six API endpoints
+  - [x] 12.2 Implement the six API endpoints
     - Objective: the approved, minimal JSON API.
     - Depends: 12.1.
     - Scope: in `ghostproof/backend/app.py`: the six routes from the design; Pydantic request model with `extra="forbid"` and the Fixture_ID pattern (422); Run id UUIDv4 path pattern (422); 404 for unknown Fixture or Run, or a discarded Report; 409 `busy` with the active Run id; status `{status, finished_executions, planned_executions, reason?}`; Report download as `application/json` Canonical_JSON with a `Content-Disposition` attachment header; `{error_code, message}` for every error including validation and 500; CORS from an allowed-origins environment variable; `docs_url`, `redoc_url`, `openapi_url` set to `None`; health returns version and Evaluated_Source_Revision from an environment variable or build file; startup removes stale `gp-*` temp directories; `render.yaml` start command switched from the probe to this app with one worker. `GET /fixtures/{id}` returns source text byte-exact (K3); tests cover Unicode, CRLF, LF, and files with and without a trailing newline, and verify exact bytes after decoding the API representation.
@@ -360,24 +360,24 @@ All times are IST. These are proposed planning targets, not commitments.
     - Evidence: test client output.
     - _Requirements: 14.1–14.5, 15.4, 15.6, 15.7, 15.13, 16.1–16.6, 16.8, 16.9, 20.3, 20.4_
 
-  - [ ] 12.3 Export and commit the OpenAPI document
+  - [x] 12.3 Export and commit the OpenAPI document
     - Depends: 12.2.
     - Scope: `scripts/export_openapi.py` builds the app with the schema enabled and writes `contracts/openapi.json`; a test fails if the committed file is stale.
     - Done when: the committed file matches the generated one.
     - _Requirements: 16.7_
 
-  - [ ] 12.4 Write admission and retention concurrency tests
+  - [x] 12.4 Write admission and retention concurrency tests
     - **Property 28: Atomic single-run admission** — **Validates: Requirements 15.9, 15.1, 15.2**
     - **Property 29: Terminal-report retention bound** — **Validates: Requirements 15.10, 15.11, 15.12**
     - Barrier-released threads post concurrently to the Run_Controller and through the test client with a stubbed engine; exactly one 202, the rest 409 with the active Run id. Sequence tests cover eviction, slot release after return, and the held slot after `termination_failed`.
     - Depends: 12.2.
 
-  - [ ]* 12.5 Write API integration tests
+  - [x]* 12.5 Write API integration tests
     - One to three cases per endpoint: 404 unknown Fixture and Run, 422 extra field, bad Fixture_ID and bad Run id, error body shape, CORS allowed versus disallowed origin, `/docs` and `/openapi.json` not served, failed-Run reason.
     - Depends: 12.2.
     - _Requirements: 14.2, 14.3, 15.7, 15.13, 16.1, 16.6–16.9_
 
-- [ ] 13. Checkpoint — Backend complete
+- [x] 13. Checkpoint — Backend complete
   - Ensure all tests pass, ask the user if questions arise.
   - Done when: engine, CLI, and Backend tests pass and the Engine still imports without FastAPI.
 
@@ -394,12 +394,13 @@ All times are IST. These are proposed planning targets, not commitments.
 Note: earlier work on the Frontend report model and accessible tables after task 11.2 is approved in principle only. It requires the actual report contract, the measured Recorded_Report, and separate human authorization. No Frontend component is implemented before that.
 
 - [ ] 15. Implement the Frontend
-  - [ ] 15.1 Implement Report contract types and the validator
+  - [x] 15.1 Implement Report contract types and the validator
     - Objective: never display an unvalidated or altered Report.
     - Depends: 14.
     - Scope: `frontend/src/report/` TypeScript types from `contracts/report.schema.json`; strict structural validation (required and unknown fields), schema major version check, Canonical_JSON re-encoding plus SHA-256 via Web Crypto to verify the Evidence_Hash, and the accounting invariants; returns either a validated Report or a read failure. Also imports the Report and the Fixture_Snapshot as raw text with strict UTF-8 decoding, and validates the snapshot (K1, 18.12 to 18.14): same Fixture_ID and Evaluated_Source_Revision, recomputed manifest, file and production-code digests equal to the Report's Comparable_Inputs, safe relative paths, no duplicate keys, no unexpected or missing files. A failed snapshot withholds fixture context only and never rejects a valid Report.
     - Done when: the committed Recorded_Report validates; a copy with an edited payload fails.
     - Evidence: unit test output.
+    - Authorized early by the human after Task 11.2 (before Task 14), limited to the data layer and unstyled accessible tables. Cross-language tests: `npm test`; bundled evidence check: `npm run verify:evidence`.
     - _Requirements: 17.10, 17.11_
 
   - [ ] 15.2 Implement the API client and availability state machine
