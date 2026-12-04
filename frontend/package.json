@@ -7,7 +7,9 @@
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
-    "lint": "tsc --noEmit"
+    "lint": "tsc --noEmit",
+    "test": "node --test \"src/**/*.test.ts\"",
+    "verify:evidence": "node scripts/verify-bundled-evidence.mjs"
   },
   "dependencies": {
     "react": "^19.3.1",
