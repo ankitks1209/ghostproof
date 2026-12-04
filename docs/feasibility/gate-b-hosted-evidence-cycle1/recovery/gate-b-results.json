@@ -1,0 +1,108 @@
+{
+  "evidence_class": "hosted measurement (automated, one deployment, not a benchmark)",
+  "base_url": "https://ghostproof-backend-rhmi.onrender.com",
+  "started_at": "2026-12-04T19:59:02Z",
+  "client": "scripts/gate_b.py",
+  "decision": "none: a human decides Gate B",
+  "items": {
+    "health": {
+      "status": 200,
+      "body": {
+        "version": "0.1.0",
+        "evaluated_source_revision": "36a5c8baf842f65480332184b6d5408a7686d1fd"
+      }
+    },
+    "fixtures": {
+      "status": 200,
+      "ids": [
+        "payment_retry"
+      ]
+    },
+    "run_start": {
+      "status": 202,
+      "body": {
+        "run_id": "9a52a219-74f7-4aeb-8571-bad63f46d62f",
+        "status": "running"
+      },
+      "response_time_s": 0.411,
+      "requirement": "202 within 2 s (provisional)"
+    },
+    "concurrent_post": {
+      "status": 409,
+      "body": {
+        "error_code": "busy",
+        "message": "another verification is running",
+        "active_run_id": "9a52a219-74f7-4aeb-8571-bad63f46d62f"
+      },
+      "expected": "409 busy with the active run id",
+      "matches": true
+    },
+    "run": {
+      "final_status": {
+        "status": "completed",
+        "finished_executions": 22,
+        "planned_executions": 22
+      },
+      "client_observed_duration_s": 66.93,
+      "polls": 27,
+      "poll_interval_s": 2.0,
+      "note": "wall time between the start request and the first terminal status seen by this script, to within one poll interval",
+      "design_target_s": 60,
+      "within_target": false
+    },
+    "report": {
+      "status": 200,
+      "size_bytes": 34240,
+      "parsed_and_valid": true,
+      "evidence_hash": "31c51b18b3f4172d98e1a1aed332df079a9b56c4276609a756e42c5077cd1ecb",
+      "evidence_source": "live",
+      "schema_version": "1.0.0",
+      "engine_version": "0.1.0",
+      "revision": "36a5c8baf842f65480332184b6d5408a7686d1fd"
+    },
+    "release_compatibility": {
+      "backend_version": "0.1.0",
+      "report_engine_version": "0.1.0",
+      "report_schema_major": 1,
+      "frontend_supported_schema_major": 1,
+      "compatible": true
+    },
+    "hosted_vs_cli": {
+      "verdict": "identical",
+      "differing_paths": [],
+      "expected": "identical"
+    },
+    "hosted_vs_recorded_report": {
+      "verdict": "identical",
+      "differing_paths": []
+    },
+    "aggregate_peak_memory": {
+      "source": "cgroup v2 memory.peak, lifetime of the Backend's cgroup (a conservative upper bound, not per request, never reset)",
+      "status": "ok",
+      "lifetime_peak_bytes": 106057728,
+      "limit_bytes": 450000000,
+      "below_limit": true,
+      "evidence_sufficient": true,
+      "reasons_insufficient": [],
+      "memory_max_bytes": 536870912,
+      "events": {
+        "high": 0,
+        "low": 0,
+        "max": 0,
+        "oom": 0,
+        "oom_group_kill": 0,
+        "oom_kill": 0,
+        "sock_throttled": 0
+      },
+      "server_contained": true,
+      "child_contained": true
+    },
+    "cold_start_and_recovery": {
+      "result": "not measured by this script",
+      "see": "docs/feasibility/gate-b.md steps 7 and 8"
+    }
+  },
+  "first_request_latency_s": 0.469,
+  "first_request_note": "observed first-request latency of this script, not a hibernation test",
+  "finished_at": "2026-12-04T20:00:13Z"
+}

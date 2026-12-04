@@ -32,7 +32,8 @@ An agent prepared this page from files and public pages. It sends no request to 
 
 | Item | Why it is open |
 |---|---|
-| Cold start, recovery, Frontend while the Backend sleeps, browser live run, zero-cost re-check | Need idle windows and dashboards. Order and commands: `docs/feasibility/gate-b-manual-runbook.md`. |
+| Confirmed cold start, recovery after hibernation, Frontend while the Backend sleeps, zero-cost re-check | The first idle attempt gave a 1.10 s first-request latency, so hibernation is not established. Needs a verified idle window and dashboards: `docs/feasibility/gate-b-manual-runbook.md`. |
+| Browser live run | Observed on 2026-12-04 and compared `identical` (`docs/feasibility/gate-b-hosted-evidence-cycle1/`). Chrome version, counts shown and console output were not supplied. |
 | Gate B decision and Task 17.3 | Need the owner's decision and approval of measured values. |
 | Demo video (under 3 minutes) and its link in the README and Devpost | Not recorded. Script: `docs/submission/demo-walkthrough.md`. |
 | Devpost form, eligibility terms, category and deadline | The hackathon rules are not in the repository, so eligibility is not checked here. Read the Devpost page and confirm account, team, category and the current deadline yourself. |

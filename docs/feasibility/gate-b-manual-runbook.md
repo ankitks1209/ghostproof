@@ -91,3 +91,9 @@ Paste the contents of `gate-b-manual/` and the console summaries, the Chrome ver
 ## If something fails
 
 Stop and report it. Do not retry inside an idle window and do not tune anything. A failed mandatory item stops the affected work and needs your deployment decision (Requirement 19.8). A cold start that exceeds 90 seconds is a measurement, not a failure by itself. It is evidence for the health wait that task 17.3 would set.
+
+## Status after the first cycle (2026-12-04, about 20:03 UTC)
+
+The owner ran step 7, step 8 and step 6. Results and files: `docs/feasibility/gate-b-hosted-evidence-cycle1/`. The step 7 request took 1.10 s, which is what a running service gives, so it is recorded as an observed first-request latency and not as a cold start. Step 8 and step 6 completed and compared `identical`. Steps 9 and 10 and a confirmed cold start remain.
+
+How to tell a real cold start next time: the single `curl` in step 7 should take clearly longer than a warm request (a warm `/health` took 0.4 to 1.1 s in these runs). A total of several seconds or more, or a failure or timeout followed by success, is evidence that the service was asleep. Also keep the `date -u` lines in the saved output, so the file has its own timestamps. Any request before the idle window ends, from anyone, invalidates it.

@@ -27,15 +27,32 @@ Saved files, with checksums: `docs/feasibility/gate-b-hosted-evidence/` (see its
 | Concurrent request rejected with 409 `busy` and the active run id | 19.5 | meets provisional limit | 409 `busy`; active run id `e0a8024b-cbb3-4da1-b549-8b04ec3dd0db` matched the accepted run | `docs/feasibility/gate-b-hosted-evidence/gate-b-results.json` | |
 | Frontend and Backend release compatibility (engine version, schema major) | 19.5 | meets provisional limit | compatible, schema major 1 | `docs/feasibility/gate-b-hosted-evidence/gate-b-results.json` | The script checks the Backend side. The Pages bundle was not re-opened in this check. |
 | Hosted Evidence_Payload versus CLI Evidence_Payload (`compare`) | 19.5 | meets provisional limit | identical to the local CLI Report and to the Recorded_Report; Evidence_Hash `31c51b18b3f4172d98e1a1aed332df079a9b56c4276609a756e42c5077cd1ecb` | `docs/feasibility/gate-b-hosted-evidence/hosted-report.json`, `docs/feasibility/gate-b-hosted-evidence/local-cli-report.json` | 22 of 22 executions completed; no cleanup failures; no discards. This is an integrity check and change detection, not proof of authenticity. |
-| Cold-start time | 19.6 | NOT MEASURED | | | Needs the Backend idle for at least 16 minutes (step 7). The 0.482 s first-request latency in the script is not a cold start. |
-| Recovery after hibernation | 19.6 | NOT MEASURED | | | Step 8, after step 7. |
+| Cold-start time | 19.6 | NOT MEASURED (hibernation not established) | Observed first-request latency 1.102882 s (HTTP 200, about 19:58 UTC) after attempted inactivity | `docs/feasibility/gate-b-hosted-evidence-cycle1/first-request-latency.txt` | Not a confirmed cold start: nothing shows the service was asleep, and the latency is what a running service gives. The earlier 0.482 s and 0.469 s script latencies are likewise not hibernation tests. Needs a verified idle window (runbook). |
+| Recovery after hibernation | 19.6 | NOT MEASURED as recovery (run observed) | A Run started one minute after the request above completed 22 of 22, `identical` to the CLI and recorded reports, 409 matched, client-observed 66.93 s | `docs/feasibility/gate-b-hosted-evidence-cycle1/recovery/` | Hibernation was not established, so this is a second hosted run on the same revision, not a recovery measurement. See the additional runs below. |
 | Frontend reachable while the Backend sleeps | 19.10 | NOT MEASURED | | | Step 9, in a private window during sleep. |
-| Browser live run and download identical | 17, 18 | NOT MEASURED | | | Step 6. The script checks the API only. |
+| Browser live run and download identical | 17, 18 | observed, meets (owner-run) | Live run from `https://ghostproof.pages.dev` in Chrome, completed. Downloaded Report: Evidence_Hash `31c51b18…`, `evidence_source` live, 34,240 B, `identical` to the recorded report | `docs/feasibility/gate-b-hosted-evidence-cycle1/browser/` | Chrome version, the execution counts shown and the console output were not supplied, so they are not recorded. 66 s between recorded timestamps (20:02:05Z to 20:03:11Z). |
 | Zero-cost eligibility re-check | 20.6 | NOT MEASURED | | | Step 10. |
 
 Observation, not a failure: the Report `run_id` (`490f058e-40c7-4eb7-8868-6ab0d62159d3`) differs from the API run id (`e0a8024b-...`). The engine generates the Report id. `run_id` is in the unhashed `run_metadata`. No code was changed.
 
 Not run: no extra hosted run, regeneration of reference evidence, redeploy or code change was made for this record.
+
+## Additional measurements, 2026-12-04 about 19:58 to 20:03 UTC (added; the measurements above are unchanged)
+
+Taken by the project owner against the same Backend revision `36a5c8baf842f65480332184b6d5408a7686d1fd`. Files and local checks: `docs/feasibility/gate-b-hosted-evidence-cycle1/README.md`.
+
+| Item | Value | Source |
+|---|---|---|
+| First-request latency after attempted inactivity | 1.102882 s, HTTP 200. Observed latency, not a confirmed cold start | `docs/feasibility/gate-b-hosted-evidence-cycle1/first-request-latency.txt` |
+| Script run (19:59:02Z) | 202 in 0.411 s; 409 `busy` with the matching active run id; 22 of 22; client-observed 66.93 s (27 polls); report 34,240 B; hosted versus CLI and versus recorded `identical`; compatible; script first-request latency 0.469 s | `docs/feasibility/gate-b-hosted-evidence-cycle1/recovery/gate-b-results.json` |
+| Browser live run (20:02:05Z to 20:03:11Z) | completed; downloaded Report `identical` to the recorded Report and to the script Report; Evidence_Hash `31c51b18b3f4172d98e1a1aed332df079a9b56c4276609a756e42c5077cd1ecb` recomputed from the payload locally | `docs/feasibility/gate-b-hosted-evidence-cycle1/browser/` |
+| Memory, both runs | cgroup lifetime peak 106,057,728 B against 450,000,000 B; `evidence_sufficient` true; server and child containment true; all event counters 0 including `oom_kill`; `memory.max` 536,870,912 B; sampled memory not measured | the `run_metadata` of both Reports |
+| Cleanup and failure | `cleanup_failures` empty, no failure, `run_status` completed in both | the same |
+| Run duration against the 60 s design target | 66.93 s client-observed (script), 65 s and 66 s between recorded timestamps. Target deviation, mandatory limits met (no execution timed out, far inside the 10 minute Run_Deadline). The owner's acceptance on record names the 61.41 s run, so the owner should confirm that these 65 to 67 s runs fall under the same acceptance. | as above |
+
+Across the three hosted runs of 2026-12-04 the client-observed duration was 61.41 s, 66.93 s and (browser) 66 s between recorded timestamps. These are single-deployment measurements on a 0.1 CPU free instance, not benchmarks.
+
+Restart indicator, not a timed measurement: the lifetime peak was 111,538,176 B at 15:12 UTC and is 106,057,728 B at 19:59 UTC. `memory.peak` cannot fall inside one cgroup, so the Backend's cgroup was recreated between those runs. The time and duration of any sleep are not known.
 
 ## Owner decisions recorded (not the Gate B decision)
 
@@ -43,7 +60,7 @@ Not run: no extra hosted run, regeneration of reference evidence, redeploy or co
 |---|---|---|
 | 2026-12-04 | The 61.41 s client-observed run (about 1.4 s over the 60 s design target) is accepted as a **documented design-target deviation**, not a failure of a mandatory acceptance criterion. | Given by the project owner in the release instruction. It holds only while the mandatory limits are met. Measured so far: no execution timed out (Execution_Timeout 30 s), the Run finished far inside the Run_Deadline (10 min, provisional), memory 111,538,176 B against 450,000,000 B with sufficient cgroup evidence, 409 `busy` matched, hosted Evidence_Payload identical to the CLI and to the recorded report. The zero-cost re-check is not measured yet, so the acceptance is conditional on it. The deviation is disclosed wherever the duration is quoted. |
 
-This does not pass Gate B. Cold start, recovery, Frontend reachability while the Backend sleeps, the browser live run and the zero-cost re-check are still NOT MEASURED. Run them in the order in `docs/feasibility/gate-b-manual-runbook.md`.
+This does not pass Gate B. A confirmed cold start, recovery after hibernation, Frontend reachability while the Backend sleeps and the zero-cost re-check are still NOT MEASURED. The browser live run was observed (see above). Run them in the order in `docs/feasibility/gate-b-manual-runbook.md`.
 
 ## Decision
 
