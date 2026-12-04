@@ -9,6 +9,7 @@ Rules:
 - Only a human runs this procedure and only a human marks Gate A passed, after independently verifying the hosted execution. Agents must not mark it passed and must not fill in results.
 - Results are measurements of one deployment on one day, not benchmarks.
 - Local results (`docs/feasibility/gate-a-local.json`) are not hosted evidence. See section 6.
+- Human-observed hosted readings from an earlier deployment are kept, unedited in meaning, in `docs/feasibility/gate-a-hosted-observations-d09085a.md`. That file is historical evidence for revision `d09085a` only. It is not the results table and does not mark any row or Gate A as passed.
 - Hosted evidence is tied to the git revision that was deployed when it was taken. Record that revision with every reading. Readings taken on a revision without the cgroup instrumentation stay valid for that revision only and are not re-labelled. A reading from the instrumented revision is a new measurement and does not replace earlier ones.
 - Facts about the free plans, the account steps and the env vars are in `deploy/README.md` and `deploy/cloudflare-pages.md`. They are not repeated here.
 
