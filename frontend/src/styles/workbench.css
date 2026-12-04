@@ -510,3 +510,21 @@ mark.now { background: transparent; color: var(--amber); font-weight: 500; outli
 .tile { grid-template-columns: minmax(0, 1fr); row-gap: 4px; }
 .tile .note { grid-column: auto; }
 @media (max-width: 767px) { .site-nav a { white-space: nowrap; font-size: 13px; padding: 0 6px; } }
+
+/* release correction: on narrow screens each toolbar group is a full-width row */
+@media (max-width: 767px) {
+  .toolbar { grid-template-columns: minmax(0, 1fr); grid-auto-flow: row; }
+  .toolbar > * { grid-column: 1; width: 100%; min-width: 0; justify-self: stretch; }
+  .toolbar .status-line { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; min-height: 0; padding: 4px 0; }
+  .toolbar .status-line > span { flex: 1 1 100%; overflow-wrap: normal; word-break: normal; }
+  .toolbar .status-line > button { flex: 1 1 140px; }
+}
+.toolbar > * { grid-area: auto; }
+@media (max-width: 767px) {
+  html { scroll-padding-bottom: 72px; }
+  .dna-controls { width: 100%; }
+  .dna-controls .field { flex: 1 1 140px; }
+  .dna-controls fieldset.seg { flex: 1 1 100%; }
+  .dna-controls fieldset.seg label { flex: 1 1 0; justify-content: center; }
+}
+@media (max-width: 767px) { summary { min-height: 44px; display: flex; align-items: center; } }

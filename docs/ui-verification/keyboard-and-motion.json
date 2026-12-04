@@ -10,7 +10,7 @@
  "mutatedLineCount": 9,
  "viewBack": "original",
  "lensOff": "Lens off",
- "liveRegion": "Lens off. | Backend unavailable. Recorded evidence stays available.",
+ "liveRegion": "Lens on. | Backend unavailable. Recorded evidence stays available.",
  "f6": [
   "region-topbar",
   "region-dna",

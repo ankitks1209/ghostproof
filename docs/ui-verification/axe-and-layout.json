@@ -193,10 +193,6 @@
    "dnaMin": 44,
    "smallestControls": [
     [
-     "SUMMARY:Per-requirement counts and ade",
-     24
-    ],
-    [
      "BUTTON:PAY-001, mutant m1-3ee5384d65e",
      24
     ],
@@ -206,6 +202,10 @@
     ],
     [
      "BUTTON:PAY-001, mutant m1-5a4d4e9ccb7",
+     24
+    ],
+    [
+     "BUTTON:PAY-001, mutant m1-dd1cf6c883f",
      24
     ]
    ],
