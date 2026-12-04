@@ -15,6 +15,9 @@ dependencies = ["pytest"]
 backend = ["fastapi", "uvicorn"]
 dev = ["hypothesis", "httpx"]
 
+[project.scripts]
+ghostproof = "ghostproof.cli:main"
+
 [tool.setuptools.packages.find]
 include = ["ghostproof*"]
 

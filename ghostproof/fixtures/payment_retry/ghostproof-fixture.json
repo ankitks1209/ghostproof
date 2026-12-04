@@ -4,8 +4,8 @@
   "title": "Payment retry policy",
   "description": "Synthetic payment-retry module with weak and improved test suites.",
   "requirements": [
-    {"id": "PAY-001", "text": "Only transient payment failures are retried."},
-    {"id": "PAY-003", "text": "A payment is attempted at most 3 times."}
+    {"id": "PAY-001", "text": "Only transient failures are retried. A failure is transient when it is not marked permanent and either its code is timeout, network or rate_limited or its status is from 500 to 599 inclusive."},
+    {"id": "PAY-003", "text": "A payment is attempted at most 3 times in total. The attempt number is 1-based and counts the attempt that just failed, so after attempt 3 fails no retry is made."}
   ],
   "production_files": ["payment/retry.py"],
   "symbol_associations": [

@@ -163,7 +163,7 @@ All times are IST. These are proposed planning targets, not commitments.
     - **Property 17: Exclusion propagation to Mutants and the Controlled_Challenge** — **Validates: Requirements 4.5, 7.4, 10.12, 15.5**
     - Depends: 4.1.
 
-- [ ] 5. Implement the Fixture_Registry and the payment-retry Fixture
+- [x] 5. Implement the Fixture_Registry and the payment-retry Fixture
   - [x] 5.1 Implement the Fixture_Registry
     - Objective: load only reviewed, bundled Fixtures and exclude anything that fails integrity.
     - Depends: 3.2, 3.3.
@@ -172,7 +172,7 @@ All times are IST. These are proposed planning targets, not commitments.
     - Evidence: unit test output.
     - _Requirements: 1.1–1.6, 1.8–1.10, 2.1–2.3, 2.6_
 
-  - [ ] 5.2 Create the synthetic payment-retry Fixture
+  - [x] 5.2 Create the synthetic payment-retry Fixture
     - Objective: the one bundled Fixture that demonstrates the method.
     - Depends: 5.1.
     - Scope: `ghostproof/fixtures/payment_retry/` with `payment/retry.py` (new synthetic code containing comparisons, `and`/`or`, `not`, and `if` predicates inside the associated symbols), `tests_weak/test_retry.py` (happy-path tests that leave the attempt-limit boundary untested), `tests_improved/test_retry.py` (adds boundary and transient-versus-permanent tests), both marked with `@pytest.mark.req(...)`; `ghostproof-fixture.json` with requirements, Symbol_Associations, CC-1 off-by-one challenge, Allowed_Files, File_Digests; `scripts/compute_fixture_digests.py` that prints digests for human review (it does not edit the manifest silently). Tests may not use `conftest.py`.
@@ -180,7 +180,7 @@ All times are IST. These are proposed planning targets, not commitments.
     - Evidence: registry load output and pytest output.
     - CC-1 (6.6, 6.7): declare a distinct predeclared Controlled_Challenge that no generated Mutant reproduces (for example a changed default constant, not a comparison, connector, or negation replacement), verified by a test that compares CC-1 bytes with every generated Mutant's bytes. The human reviews and freezes CC-1 before any Requirement 21 demonstration test is written.
     - Stop: mandatory human review of CC-1 and the fixture content before demonstration tests are written and before the Recorded_Report is committed (task 11.2).
-    - Status: fixture files, manifest and structural tests are prepared and the registry loads the Fixture with no exclusions. Not marked complete: the human review of CC-1 and the fixture content is pending.
+    - Status: complete. The human approved and froze CC-1 on 2026-12-04 (`docs/fixtures/payment_retry.md`, digests pinned by a test). The Requirement 21 demonstration tests are in `tests/engine/test_demonstration.py` and assert the official runner's measured Report. The earlier throwaway preview is disclosed there as preliminary only.
     - _Requirements: 1.7, 2.1, 2.2, 6.1, 6.6, 6.7, 21.1–21.3_
 
   - [x]* 5.3 Write registry table tests
@@ -195,7 +195,7 @@ All times are IST. These are proposed planning targets, not commitments.
   - [x] 6.1 Implement byte-preserving source handling and the three operator families
     - Objective: correct, localized mutations at UTF-8 byte offsets.
     - Depends: 3.1, 3.2.
-    - Scope: `ghostproof/engine/mutation.py`: raw-byte reading, `bytes.splitlines(keepends=True)` line-start table, `ast` position conversion, `tokenize`-based operator location (comparison operator by index, `and`/`or` connectors outside child spans, `not` token); Comparison_Replacement with the fixed mapping and no `is`/`is not`/`in`/`not in`; per-position chained comparisons; Boolean_Connector_Replacement flipping all connectors of one `BoolOp`; Boolean_Negation for `If`, `While`, `IfExp`, and comprehension `ifs` tests plus `not` removal; single-range splice; structural AST verification with one parenthesized retry; `compile()` check flagging `INVALID_MUTANT`.
+    - Scope: `ghostproof/engine/mutation.py`: raw-byte reading, `bytes.splitlines(keepends=True)` line-start table, `ast` position conversion, operator location by scanning the gap between sibling operands (approved deviation from `tokenize`: comparison operator by index, `and`/`or` connectors between operand spans, `not` token); Comparison_Replacement with the fixed mapping and no `is`/`is not`/`in`/`not in`; per-position chained comparisons; Boolean_Connector_Replacement flipping all connectors of one `BoolOp`; Boolean_Negation for `If`, `While`, `IfExp`, and comprehension `ifs` tests plus `not` removal; single-range splice; structural AST verification with one parenthesized retry; `compile()` check flagging `INVALID_MUTANT`.
     - Done when: each family produces the expected bytes on small sample functions, including CRLF and non-ASCII lines.
     - Evidence: unit test output.
     - _Requirements: 5.1, 5.6, 5.7, 5.9, 5.11, 5.12_
@@ -222,12 +222,12 @@ All times are IST. These are proposed planning targets, not commitments.
     - Explicit cases: non-ASCII before the operator, CRLF and CR, mixed eligible and ineligible chain, `x or a and b` regrouping, comments and line breaks between operands, multiline predicate, method plus nested function both associated.
     - Depends: 6.2.
 
-- [ ] 7. Checkpoint — Engine core
+- [x] 7. Checkpoint — Engine core
   - Ensure all tests pass, ask the user if questions arise.
   - Done when: `pytest` passes for tasks 3–6 and `import ghostproof.engine` still needs only pytest at runtime.
 
-- [ ] 8. Implement execution: plugin, Test_Runner, and Marker_Collector
-  - [ ] 8.1 Implement the in-repo pytest plugin
+- [x] 8. Implement execution: plugin, Test_Runner, and Marker_Collector
+  - [x] 8.1 Implement the in-repo pytest plugin
     - Objective: exact per-phase records without third-party plugins.
     - Depends: 7.
     - Scope: `ghostproof/engine/plugin.py` with the `--ghostproof-report` option writing JSONL `collect_error`, `inventory` (node IDs with `req` marker args and keyword names), `phase` (normalized setup, call, teardown states including xfailed and xpassed), and `complete` (exitstatus, record count) records.
@@ -235,7 +235,7 @@ All times are IST. These are proposed planning targets, not commitments.
     - Evidence: sample JSONL in test output.
     - _Requirements: 9.1, 4.1_
 
-  - [ ] 8.2 Implement the Test_Runner
+  - [x] 8.2 Implement the Test_Runner
     - Objective: bounded, isolated, repeatable Executions.
     - Depends: 8.1.
     - Scope: `ghostproof/engine/runner.py`: Disposable_Copy `work/` and `control/` layout copying only Production_Code and the selected Scenario's tests; write mutated or challenge source; pre-launch Production_Code digest gate (`"code digest mismatch"`, no launch); fixed argv with `sys.executable`, `-c` trusted ini, `--noconftest`, `--strict-markers`, `-p no:cacheprovider`, plugin, `-o addopts=`; environment allowlist; effective timeout `min(Execution_Timeout, deadline − now)`; `start_new_session` plus `killpg` SIGTERM, 2 s, SIGKILL, 5 s reap, `termination_failed`; bounded stdout and stderr reader threads (64 KiB) and record-file cap (2 MiB); `finally` cleanup with one retry and `cleanup_failures`; path normalization to `<DISPOSABLE>`, `<PYTHON>`, `<GHOSTPROOF_SRC>`; diagnostics truncated to 4 KiB; `unsupported_platform` refusal outside Linux and macOS.
@@ -243,7 +243,7 @@ All times are IST. These are proposed planning targets, not commitments.
     - Evidence: unit and integration test output.
     - _Requirements: 8.1–8.10, 11.9_
 
-  - [ ] 8.3 Implement the Marker_Collector
+  - [x] 8.3 Implement the Marker_Collector
     - Objective: Claims taken from the tests themselves.
     - Depends: 8.2.
     - Scope: `ghostproof/engine/markers.py`: `--collect-only` over the Scenario's sorted test files in a Disposable_Copy; build Claims from `inventory` records, sorted node IDs, duplicate identifiers on one item counted once; Run failures `"undeclared requirement marker"`, `"malformed requirement marker"`, `"baseline collection error"`, `collection_timeout`, `collection_infrastructure_error`; exit 5 yields empty Claims.
@@ -251,24 +251,24 @@ All times are IST. These are proposed planning targets, not commitments.
     - Evidence: printed Claims for both Scenarios.
     - _Requirements: 4.1–4.4, 4.6, 4.7_
 
-  - [ ] 8.4 Write real-subprocess reconciliation integration tests
+  - [x] 8.4 Write real-subprocess reconciliation integration tests
     - Against the pinned pytest: pass, call failure, setup error, teardown error, skip in setup and in call, xfail, xpass, collection error in an imported module, a nonexistent Claim node ID, no tests collected, `pytest.exit`, `os._exit`. Each case must hit the reconciliation row and Outcome the design specifies; no abnormal case may give `KILLED` or `SURVIVED`.
     - Depends: 8.2.
     - _Requirements: 9.1, 9.2, 9.5–9.9, 9.12_
 
-  - [ ]* 8.5 Write runner isolation, timeout, and cleanup tests
+  - [x]* 8.5 Write runner isolation, timeout, and cleanup tests
     - **Property 18: Pre-launch digest gate** — **Validates: Requirements 8.5, 8.6**
     - Timeout kills a test that spawns a sleeping child; output caps; cleanup failure recorded without changing Outcomes; a stray `conftest.py` or `pytest.ini` has no effect; environment is exactly the allowlist.
     - Depends: 8.2.
     - _Requirements: 8.3, 8.4, 8.7, 8.8, 8.9_
 
-  - [ ]* 8.6 Write marker collection tests
+  - [x]* 8.6 Write marker collection tests
     - **Property 7: Claim node IDs are ordered** — **Validates: Requirements 4.2**
     - **Property 8: Malformed or undeclared markers fail the Run** — **Validates: Requirements 4.3, 4.4**
     - Depends: 8.3.
 
-- [ ] 9. Implement evidence, the Report, and Run orchestration
-  - [ ] 9.1 Implement evidence aggregation
+- [x] 9. Implement evidence, the Report, and Run orchestration
+  - [x] 9.1 Implement evidence aggregation
     - Objective: per-requirement results, summaries, and comparisons in the Evidence_Payload.
     - Depends: 7.
     - Scope: `ghostproof/engine/evidence.py`: results keyed `scenarios.<s>.requirements.<r>.mutant_results.<mutant_id>` and `challenge_results.<challenge_id>`; summary with all 11 Outcome counts, `planned_mutants`, adequacy `{killed, conclusive}` or `"N/A"`, `incomplete_analysis`; Controlled_Challenge excluded from counts and adequacy; `comparisons` lists (weak survived / improved killed, weak killed / improved survived, improved survived); fixed labels and Limitations_Statement text; Comparable_Inputs assembly; Evidence_Payload versus Run_Metadata split.
@@ -276,7 +276,7 @@ All times are IST. These are proposed planning targets, not commitments.
     - Evidence: unit test output.
     - _Requirements: 5.10, 6.3, 6.4, 7.5, 7.6, 10.1–10.12, 11.2, 11.8, 11.10_
 
-  - [ ] 9.2 Implement the Report model and Report_Serializer
+  - [x] 9.2 Implement the Report model and Report_Serializer
     - Objective: canonical, hash-verified, invariant-checked Reports.
     - Depends: 9.1.
     - Scope: `ghostproof/engine/report.py`: dataclasses from the design; serialize to Canonical_JSON; Evidence_Hash outside the payload; strict parse (unknown and missing fields at every level, duplicate keys, `evidence_hash_mismatch`, all accounting invariants) with field-path errors; 5 MiB `report_too_large` cap; `contracts/report.schema.json` using `mutant_source_sha256` and `controlled_challenges[].source_sha256`, both defined as the SHA-256 of the exact bytes of the complete mutated or modified file (K2).
@@ -284,19 +284,19 @@ All times are IST. These are proposed planning targets, not commitments.
     - Evidence: unit test output.
     - _Requirements: 11.1–11.6, 11.8_
 
-  - [ ] 9.3 Write aggregation and Report property tests
+  - [x] 9.3 Write aggregation and Report property tests
     - **Property 22: Adequacy_Ratio definition** — **Validates: Requirements 10.1, 10.2**
     - **Property 23: Outcome-count invariant** — **Validates: Requirements 10.4, 10.5, 6.4**
     - **Property 24: Report round-trip** — **Validates: Requirements 11.1, 11.6**
     - Depends: 9.2.
 
-  - [ ]* 9.4 Write Report strict-parsing, challenge-exclusion, and normalization table tests
+  - [x]* 9.4 Write Report strict-parsing, challenge-exclusion, and normalization table tests
     - **Property 15: Controlled_Challenge exclusion** — **Validates: Requirements 6.3, 6.4**
     - **Property 25: Report strict parsing and hash verification** — **Validates: Requirements 11.3, 11.5**
     - **Property 27: Evidence normalization** — **Validates: Requirements 11.9, 8.10**
     - Depends: 9.2.
 
-  - [ ] 9.5 Implement Run orchestration
+  - [x] 9.5 Implement Run orchestration
     - Objective: the single engine entry point shared by the CLI and Backend.
     - Depends: 8.3, 9.2, 5.2, 6.2, 4.1.
     - Scope: `ghostproof/engine/run.py` `run_fixture(fixture_id, *, environment_label, evidence_source, progress_callback=None) -> Report`: platform check, deadline, registry re-verification, Claim collection, one shared inventory, two baseline samples per non-empty Claim before any Mutant, Mutant and Controlled_Challenge execution (challenge `find` exactly once, else `challenge_apply_failed`), classification, aggregation, serialization; deadline exhaustion records remaining items `NOT_RUN` "run deadline exceeded" and returns a `failed` Report; returns only after every subprocess is reaped. `progress_callback(finished, planned)` supports status counts.
@@ -304,13 +304,13 @@ All times are IST. These are proposed planning targets, not commitments.
     - Evidence: Report file and its summary printed.
     - _Requirements: 1.4, 2.4, 6.2, 6.5, 7.1, 7.8, 12.4, 15.4, 15.5_
 
-  - [ ]* 9.6 Write orchestration tests with a fake runner
+  - [x]* 9.6 Write orchestration tests with a fake runner
     - Baseline blocked pairs keep the full inventory as `NOT_RUN`; empty Claims yield `EMPTY_CLAIM`; deadline exhaustion mid-Run; challenge apply failure; progress counts reach planned.
     - Depends: 9.5.
     - _Requirements: 4.5, 7.4, 10.12, 15.5, 6.5_
 
-- [ ] 10. Implement the CLI
-  - [ ] 10.1 Implement `ghostproof run` and `ghostproof compare`
+- [x] 10. Implement the CLI
+  - [x] 10.1 Implement `ghostproof run` and `ghostproof compare`
     - Objective: local reproduction through the same engine path as the Backend.
     - Depends: 9.5.
     - Scope: `ghostproof/cli/__init__.py` and a console script: `run <fixture_id> --out <path> [--environment-label local|ci]` (the label is the only extra flag and does not affect execution; it is recorded in Run_Metadata only); unknown Fixture_ID → exit 2 and the list of valid IDs; `compare <a> <b>` → `identical`, `different`, or `not comparable` with differing field paths, ignoring Run_Metadata; parse failure → exit 2. Exit codes as designed. No fixture, source, test path, or execution parameter is accepted.
@@ -318,13 +318,13 @@ All times are IST. These are proposed planning targets, not commitments.
     - Evidence: CLI output.
     - _Requirements: 12.1–12.6, 13.4_
 
-  - [ ]* 10.2 Write CLI tests
+  - [x]* 10.2 Write CLI tests
     - Unknown Fixture_ID, `different`, `not comparable`, metadata-only differences compare `identical`, edited payload rejected with exit 2.
     - Depends: 10.1.
     - _Requirements: 12.2, 12.3, 13.3, 13.6_
 
 - [ ] 11. Run the real weak-versus-improved experiment
-  - [ ] 11.1 Add the reproducibility test and recorded-report script
+  - [x] 11.1 Add the reproducibility test and recorded-report script
     - **Property 26: Evidence_Hash reproducibility of the bundled Fixture**
     - **Validates: Requirements 11.7**
     - Depends: 10.1.

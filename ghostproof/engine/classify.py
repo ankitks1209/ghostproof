@@ -187,12 +187,12 @@ def _classify(claim: tuple[str, ...], run: RunOutput | None, invalid_mutant: boo
     # Levels 2 and 3: process status and reconciliation
     if run is None:
         if not claim:
-            return _res("EMPTY_CLAIM", None, "empty claim")
+            return _res("EMPTY_CLAIM", "empty_claim", "empty claim")
         return _res("INFRASTRUCTURE_ERROR", "unrecognized_execution_state", "unrecognized execution state")
     if run.process == "timeout":
         return _res("TIMEOUT", "execution_timeout", "execution exceeded the Execution_Timeout")
     if run.process == "run_budget":
-        return _res("NOT_RUN", None, "run deadline exceeded")
+        return _res("NOT_RUN", "run_deadline_exceeded", "run deadline exceeded")
     if run.process == "signal":
         return _res("INFRASTRUCTURE_ERROR", "unexpected_signal", "process ended by an unexpected signal",
                     {"signal": run.signal})
@@ -221,16 +221,20 @@ def _classify(claim: tuple[str, ...], run: RunOutput | None, invalid_mutant: boo
         if failed_call or phase_err or p.collect_errors:
             return _invalid_report("exit 0 with failures")
     elif code == 1:
-        if not (failed_call or phase_err) or p.collect_errors:
+        # exit 1 also results from a strict xpass, which the plugin records as an xpassed call
+        strict_xpass = any(ph.get("call") == "xpassed" for ph in p.phases.values())
+        if not (failed_call or phase_err or strict_xpass) or p.collect_errors:
             return _invalid_report("exit 1 without a failure record")
     elif code == 2:
         if not p.collect_errors:
             return _invalid_report("exit 2 without a collection error")
     elif code == 4:
-        if p.inventory is not None:
-            return _invalid_report("exit 4 with an inventory record")
-        return _res("COLLECTION_ERROR", "claim_node_not_collected",
-                    "a Claim node ID could not be collected", {"claim_node_ids": list(claim)})
+        # pytest reports a failing collector for a named node id, and an unknown node id, as a usage error (4)
+        if not p.collect_errors:
+            if p.inventory is not None:
+                return _invalid_report("exit 4 with an inventory record")
+            return _res("COLLECTION_ERROR", "claim_node_not_collected",
+                        "a Claim node ID could not be collected", {"claim_node_ids": list(claim)})
     elif code == 5:
         if p.inventory is None or p.inventory:
             return _invalid_report("exit 5 with a non-empty inventory")
@@ -258,7 +262,7 @@ def _classify(claim: tuple[str, ...], run: RunOutput | None, invalid_mutant: boo
                     {"errors": err_pairs}, phases)
     # Level 6
     if not claim:
-        return _res("EMPTY_CLAIM", None, "empty claim", {}, phases)
+        return _res("EMPTY_CLAIM", "empty_claim", "empty claim", {}, phases)
 
     executed = set(p.inventory or ())
     reached_call = sorted(n for n in claim_set if p.phases.get(n, {}).get("call", "none") != "none")
@@ -300,13 +304,13 @@ def classify_baseline(claim: tuple[str, ...], samples: list[RunOutput | None]) -
     """Baseline_Outcome for one (Scenario, requirement) from its stability samples (7.2, 7.3, 7.7)."""
     claim = tuple(claim)
     if not claim:
-        return BaselineResult("EMPTY_CLAIM", None, "empty claim")
+        return BaselineResult("EMPTY_CLAIM", "empty_claim", "empty claim")
     if not samples:
-        return BaselineResult("NOT_RUN", None, "run deadline exceeded")
+        return BaselineResult("NOT_RUN", "run_deadline_exceeded", "run deadline exceeded")
     results = [classify_execution(claim, s) for s in samples]
     phases = tuple(r.phase_results for r in results)
     if any(r.outcome == "NOT_RUN" for r in results):
-        return BaselineResult("NOT_RUN", None, "run deadline exceeded", {}, phases)
+        return BaselineResult("NOT_RUN", "run_deadline_exceeded", "run deadline exceeded", {}, phases)
 
     def sig(r: ExecutionResult) -> tuple:
         return (r.outcome, r.error_code,
@@ -344,9 +348,11 @@ def exclusion_for(baseline_outcome: str) -> Exclusion | None:
     if baseline_outcome == "PASS":
         return None
     if baseline_outcome == "EMPTY_CLAIM":
-        return Exclusion("EMPTY_CLAIM", None, "empty claim")
-    if baseline_outcome in ("BASELINE_FAILED", "UNSTABLE_BASELINE"):
-        return Exclusion("NOT_RUN", None, baseline_outcome)
+        return Exclusion("EMPTY_CLAIM", "empty_claim", "empty claim")
+    if baseline_outcome == "BASELINE_FAILED":
+        return Exclusion("NOT_RUN", "baseline_failed", baseline_outcome)
+    if baseline_outcome == "UNSTABLE_BASELINE":
+        return Exclusion("NOT_RUN", "unstable_baseline", baseline_outcome)
     if baseline_outcome == "NOT_RUN":
-        return Exclusion("NOT_RUN", None, "run deadline exceeded")
-    return Exclusion("NOT_RUN", None, "unrecognized baseline state")
+        return Exclusion("NOT_RUN", "run_deadline_exceeded", "run deadline exceeded")
+    return Exclusion("NOT_RUN", "unrecognized_execution_state", "unrecognized baseline state")

@@ -162,7 +162,7 @@ Parses Production_Code with stdlib `ast` and generates Mutants from three famili
 
 **Source handling (byte-preserving, D01).** Each Production_Code file is read as raw bytes and never re-encoded. The registry guarantees UTF-8 without BOM (check 10), so `ast` positions and file bytes share one coordinate system. Python's `ast` reports `lineno`/`end_lineno` as 1-based line numbers and `col_offset`/`end_col_offset` as **UTF-8 byte offsets** within the line, not character offsets. The engine splits the file bytes with `bytes.splitlines(keepends=True)`, which splits only on `\n`, `\r\n`, and `\r` (the terminators the Python tokenizer counts; `str.splitlines` also splits on `\x0c`, `\x1c`, and others and would shift line numbers). It builds a table of absolute line-start byte offsets and converts a position to `line_start[lineno - 1] + col_offset`. A Mutant replaces exactly one byte range `[start, end)` with replacement bytes. Every byte outside that range, including LF/CRLF/CR line terminators, indentation, comments, and trailing whitespace, is copied unchanged (5.6, 5.9). Nothing is regenerated with `ast.unparse`. The bundled files on disk are never written (5.9).
 
-**Token-aware operator location.** `ast` gives spans for expressions, not operators. The engine locates operator tokens with the stdlib `tokenize` module over the file bytes, converting token positions to the same byte coordinates:
+**Operator location (gap scanning, approved deviation from `tokenize`).** `ast` gives spans for expressions, not operators. The engine scans the small byte gap between sibling operands, which holds only whitespace, parentheses, comments, continuations and the operator, skipping comments, and requires exactly one operator of the expected kind. This works unchanged for LF, CRLF and CR files and needs no character-to-byte conversion. The rules are the same as for token location:
 - Comparison_Replacement at operator index *i* of an `ast.Compare`: the operator token(s) lying after the end of the preceding operand (`left` for *i* = 0, otherwise `comparators[i-1]`) and before the start of `comparators[i]`, skipping comments, `NL` tokens, and closing parentheses of the preceding operand. Exactly one operator must be found there; otherwise the location is discarded with reason `unlocatable_operator`.
 - Boolean_Connector_Replacement: the `and`/`or` `NAME` tokens between consecutive `values` of the selected `ast.BoolOp` that lie outside every child node span.
 - `not` removal: the `not` `NAME` token at the start of the `ast.UnaryOp(Not)` span and the whitespace up to its operand.
@@ -213,7 +213,7 @@ For each Execution the Test_Runner: creates a fresh Disposable_Copy (temp dir) (
  <targets>]
 ```
 
-`<targets>` is `--collect-only` followed by the Scenario's declared test files (sorted) for Marker_Collector collection, or the Claim node IDs (lexicographic) for an Execution. pytest runs with `cwd` = `<DISPOSABLE>/work`.
+`<targets>` is `--collect-only` followed by the Scenario's declared test files (sorted) for Marker_Collector collection, or the Claim node IDs (lexicographic) for an Execution. Targets are passed as absolute paths below `<DISPOSABLE>/work`: with the trusted ini outside the rootdir, pytest 9.2 builds node IDs without the file part for relative arguments, which would make IDs ambiguous (verified). pytest runs with `cwd` = `<DISPOSABLE>/work`.
 
 **Trusted pytest configuration** (8.3). `-c` forces GhostProof's ini, so `pytest.ini`, `pyproject.toml`, `tox.ini`, and `setup.cfg` in the Fixture are ignored. `--noconftest` disables all `conftest.py` loading for the MVP, so Fixtures cannot use conftest fixtures. The trusted ini contains only:
 
@@ -225,7 +225,7 @@ xfail_strict = false
 console_output_style = classic
 ```
 
-`xfail_strict = false` keeps an xpass reported as passed with `wasxfail`, so a strict xpass can never look like a call-phase failure. Third-party plugin autoload is disabled with `PYTEST_DISABLE_PLUGIN_AUTOLOAD=1`, the cache with `-p no:cacheprovider`, and `-o addopts=` plus the stripped `PYTEST_ADDOPTS` environment variable remove injected options. Test-order randomization is never enabled and no randomization plugin can load.
+`xfail_strict = false` keeps an xpass reported as passed with `wasxfail`. A test that sets `xfail(strict=True)` itself overrides the ini and pytest then reports a failure (`[XPASS(strict)]`); the plugin records that as an `xpassed` call, so a strict xpass can never look like a call-phase failure or a kill (verified by an integration test). Third-party plugin autoload is disabled with `PYTEST_DISABLE_PLUGIN_AUTOLOAD=1`, the cache with `-p no:cacheprovider`, and `-o addopts=` plus the stripped `PYTEST_ADDOPTS` environment variable remove injected options. Test-order randomization is never enabled and no randomization plugin can load.
 
 **Environment allowlist** (fixed, 8.4): the subprocess receives only `PATH=/usr/bin:/bin`, `PYTHONPATH=<DISPOSABLE>/work` (plus the GhostProof source directory when the engine is not installed into the interpreter), `PYTHONHASHSEED=0`, `PYTHONDONTWRITEBYTECODE=1`, `PYTHONNOUSERSITE=1`, `PYTEST_DISABLE_PLUGIN_AUTOLOAD=1`, `LC_ALL=C.UTF-8`, `LANG=C.UTF-8`, `HOME=<DISPOSABLE>/control`, and `TMPDIR=<DISPOSABLE>/control/tmp`. All other variables are stripped. The names and normalized values are recorded in the Comparable_Inputs (8.10).
 
@@ -260,9 +260,9 @@ Assigns exactly one Baseline_Outcome per (Scenario, Fixture_Requirement) and exa
 | Killed by any other signal | none | `INFRASTRUCTURE_ERROR`, error code `unexpected_signal` |
 | Record file missing, unparseable, over the limit, without a final `complete` record, with duplicate phase records for one node ID and phase, or with `complete.exitstatus` ≠ process exit status | none | `INFRASTRUCTURE_ERROR`, error code `invalid_execution_report` |
 | Exit 0 | no failed call, no setup/teardown error, no `collect_error` | proceed to precedence |
-| Exit 1 | at least one failed call or setup/teardown error, no `collect_error` | proceed to precedence |
+| Exit 1 | at least one failed call, setup/teardown error, or strict xpass (recorded as an `xpassed` call), no `collect_error` | proceed to precedence |
 | Exit 2 | at least one `collect_error` | proceed (gives `COLLECTION_ERROR`) |
-| Exit 4 | no `inventory` record (pytest reports a node ID that could not be collected as a usage error) | `COLLECTION_ERROR`, error code `claim_node_not_collected` |
+| Exit 4 | `collect_error` records present (pytest reports a failing collector for a named node ID as a usage error), or no `inventory` record (unknown node ID) | with `collect_error`: proceed (gives `COLLECTION_ERROR`, `collection_failed`); without an inventory: `COLLECTION_ERROR`, error code `claim_node_not_collected` |
 | Exit 5 | `inventory` record with zero items | proceed (gives `NO_EXECUTED_TESTS`) |
 | Exit 3 or any other code | none | `INFRASTRUCTURE_ERROR`, error code `unexpected_exit_status` |
 

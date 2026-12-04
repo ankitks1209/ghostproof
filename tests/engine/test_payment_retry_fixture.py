@@ -89,3 +89,27 @@ def test_every_test_carries_a_requirement_marker():
             marks = [d for d in fn.decorator_list if isinstance(d, ast.Call) and ast.unparse(d.func) == "pytest.mark.req"]
             assert marks and all(isinstance(m.args[0], ast.Constant) and m.args[0].value in ("PAY-001", "PAY-003")
                                  for m in marks), (scen, fn.name)
+
+
+# --- CC-1 freeze (human-approved 2026-12-04; see docs/fixtures/payment_retry.md) ---------------
+FROZEN_UNMODIFIED_SHA256 = "36bc93440d5351b4d719c65f3d2afca75e7f1caaf5a383f6969f879fd6717997"
+FROZEN_CC1_FILE_SHA256 = "69cc0a9f9371a79b96166cdc1ea1ed0eca5815e70e9679c020e3ffc766b4ad73"
+
+
+def test_cc1_is_frozen_to_the_approved_modification_and_digests(fx):
+    import hashlib
+    f = fx["payment_retry"]
+    cc = f.manifest.controlled_challenges[0]
+    assert (cc.challenge_id, cc.requirement_id) == ("CC-1", "PAY-003")
+    assert (cc.modification.file, cc.modification.find, cc.modification.replace) == (
+        "payment/retry.py", "DEFAULT_MAX_ATTEMPTS = 3", "DEFAULT_MAX_ATTEMPTS = 4")
+    original = f.read("payment/retry.py")
+    assert hashlib.sha256(original).hexdigest() == FROZEN_UNMODIFIED_SHA256
+    modified = original.decode().replace(cc.modification.find, cc.modification.replace, 1).encode()
+    assert hashlib.sha256(modified).hexdigest() == FROZEN_CC1_FILE_SHA256
+
+
+def test_requirement_texts_define_transient_and_total_attempts(fx):
+    texts = {r.id: r.text for r in fx["payment_retry"].manifest.requirements}
+    assert "not marked permanent" in texts["PAY-001"] and "500 to 599" in texts["PAY-001"]
+    assert "at most 3 times in total" in texts["PAY-003"] and "1-based" in texts["PAY-003"]

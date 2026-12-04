@@ -1,0 +1,1539 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ghostproof.invalid/contracts/report.schema.json",
+  "title": "GhostProof Report (schema_version 1.x)",
+  "description": "Structural contract generated from ghostproof/engine/report.py. The parser also enforces the Evidence_Hash and the accounting invariants (see docs/report-contract.md). Serialization is Canonical_JSON (docs/canonical-json.md).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "evidence_hash",
+    "limitations_statement",
+    "evidence_payload",
+    "run_metadata"
+  ],
+  "properties": {
+    "evidence_hash": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "limitations_statement": {
+      "const": "GhostProof measures fault detection by the claimed tests on one synthetic experiment. It does not prove correctness or complete requirement satisfaction, does not infer line coverage, and does not classify surviving mutants as equivalent or non-equivalent. Baseline stability sampling does not prove the tests are free of flakiness. Integrity checks and evidence hashes detect changes relative to reviewed inputs and do not establish authenticity."
+    },
+    "evidence_payload": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema_version",
+        "comparable_inputs",
+        "production_code_digest",
+        "scenario_test_digests",
+        "labels",
+        "mutation",
+        "controlled_challenges",
+        "scenarios",
+        "comparisons"
+      ],
+      "properties": {
+        "schema_version": {
+          "type": "string",
+          "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"
+        },
+        "comparable_inputs": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "engine_version",
+            "schema_version",
+            "fixture_id",
+            "manifest_digest",
+            "file_digests",
+            "operator_config",
+            "pytest_argv_template",
+            "execution_config",
+            "runtime_versions"
+          ],
+          "properties": {
+            "engine_version": {
+              "type": "string"
+            },
+            "schema_version": {
+              "type": "string"
+            },
+            "fixture_id": {
+              "type": "string"
+            },
+            "manifest_digest": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            "file_digests": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{64}$"
+              }
+            },
+            "operator_config": {
+              "type": "object"
+            },
+            "pytest_argv_template": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "execution_config": {
+              "type": "object"
+            },
+            "runtime_versions": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "production_code_digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "scenario_test_digests": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "improved",
+            "weak"
+          ],
+          "properties": {
+            "improved": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{64}$"
+              }
+            },
+            "weak": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{64}$"
+              }
+            }
+          }
+        },
+        "labels": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "generated_mutants",
+            "baseline_method",
+            "survivor",
+            "controlled_challenge"
+          ],
+          "properties": {
+            "generated_mutants": {
+              "const": "requirement-associated"
+            },
+            "baseline_method": {
+              "const": "stability sampling"
+            },
+            "survivor": {
+              "const": "not detected by the claimed tests"
+            },
+            "controlled_challenge": {
+              "const": "predeclared controlled challenge"
+            }
+          }
+        },
+        "mutation": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "inventory",
+            "discards"
+          ],
+          "properties": {
+            "inventory": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "mutant_id",
+                  "file",
+                  "qualified_symbol",
+                  "location",
+                  "family",
+                  "original_norm",
+                  "replacement_norm",
+                  "requirement_ids",
+                  "mutant_source_sha256",
+                  "diff"
+                ],
+                "properties": {
+                  "mutant_id": {
+                    "type": "string",
+                    "pattern": "^m1-[0-9a-f]{64}$"
+                  },
+                  "file": {
+                    "type": "string"
+                  },
+                  "qualified_symbol": {
+                    "type": "string"
+                  },
+                  "location": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "start_line",
+                      "start_col_byte",
+                      "end_line",
+                      "end_col_byte",
+                      "operator_index"
+                    ],
+                    "properties": {
+                      "start_line": {
+                        "type": "integer",
+                        "minimum": -9007199254740991,
+                        "maximum": 9007199254740991
+                      },
+                      "start_col_byte": {
+                        "type": "integer",
+                        "minimum": -9007199254740991,
+                        "maximum": 9007199254740991
+                      },
+                      "end_line": {
+                        "type": "integer",
+                        "minimum": -9007199254740991,
+                        "maximum": 9007199254740991
+                      },
+                      "end_col_byte": {
+                        "type": "integer",
+                        "minimum": -9007199254740991,
+                        "maximum": 9007199254740991
+                      },
+                      "operator_index": {
+                        "type": "integer",
+                        "minimum": -9007199254740991,
+                        "maximum": 9007199254740991
+                      }
+                    }
+                  },
+                  "family": {
+                    "enum": [
+                      "Comparison_Replacement",
+                      "Boolean_Connector_Replacement",
+                      "Boolean_Negation"
+                    ]
+                  },
+                  "original_norm": {
+                    "type": "string"
+                  },
+                  "replacement_norm": {
+                    "type": "string"
+                  },
+                  "requirement_ids": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  },
+                  "mutant_source_sha256": {
+                    "type": "string",
+                    "pattern": "^[0-9a-f]{64}$"
+                  },
+                  "diff": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "first_line",
+                      "original_lines",
+                      "mutated_lines"
+                    ],
+                    "properties": {
+                      "first_line": {
+                        "type": "integer",
+                        "minimum": -9007199254740991,
+                        "maximum": 9007199254740991
+                      },
+                      "original_lines": {
+                        "type": "array",
+                        "items": {
+                          "type": "string"
+                        }
+                      },
+                      "mutated_lines": {
+                        "type": "array",
+                        "items": {
+                          "type": "string"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "discards": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "counts",
+                "records"
+              ],
+              "properties": {
+                "counts": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "no_op",
+                    "structure_mismatch",
+                    "unlocatable_operator"
+                  ],
+                  "properties": {
+                    "no_op": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991
+                    },
+                    "structure_mismatch": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991
+                    },
+                    "unlocatable_operator": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991
+                    }
+                  }
+                },
+                "records": {
+                  "type": "array",
+                  "items": {
+                    "type": "object"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "controlled_challenges": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "challenge_id",
+              "requirement_id",
+              "description",
+              "source_sha256",
+              "diff"
+            ],
+            "properties": {
+              "challenge_id": {
+                "type": "string"
+              },
+              "requirement_id": {
+                "type": "string"
+              },
+              "description": {
+                "type": "string"
+              },
+              "source_sha256": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "pattern": "^[0-9a-f]{64}$"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "diff": {
+                "anyOf": [
+                  {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "first_line",
+                      "original_lines",
+                      "mutated_lines"
+                    ],
+                    "properties": {
+                      "first_line": {
+                        "type": "integer",
+                        "minimum": -9007199254740991,
+                        "maximum": 9007199254740991
+                      },
+                      "original_lines": {
+                        "type": "array",
+                        "items": {
+                          "type": "string"
+                        }
+                      },
+                      "mutated_lines": {
+                        "type": "array",
+                        "items": {
+                          "type": "string"
+                        }
+                      }
+                    }
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "scenarios": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "improved",
+            "weak"
+          ],
+          "properties": {
+            "improved": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "requirements"
+              ],
+              "properties": {
+                "requirements": {
+                  "type": "object",
+                  "additionalProperties": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "claim",
+                      "baseline",
+                      "mutant_results",
+                      "challenge_results",
+                      "summary"
+                    ],
+                    "properties": {
+                      "claim": {
+                        "type": "array",
+                        "items": {
+                          "type": "string"
+                        }
+                      },
+                      "baseline": {
+                        "type": "object",
+                        "additionalProperties": false,
+                        "required": [
+                          "outcome",
+                          "error_code",
+                          "reason",
+                          "detail",
+                          "samples"
+                        ],
+                        "properties": {
+                          "outcome": {
+                            "enum": [
+                              "PASS",
+                              "EMPTY_CLAIM",
+                              "BASELINE_FAILED",
+                              "UNSTABLE_BASELINE",
+                              "NOT_RUN"
+                            ]
+                          },
+                          "error_code": {
+                            "anyOf": [
+                              {
+                                "type": "string"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "reason": {
+                            "anyOf": [
+                              {
+                                "type": "string"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "detail": {
+                            "type": "object"
+                          },
+                          "samples": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "additionalProperties": false,
+                              "required": [
+                                "status",
+                                "phase_results"
+                              ],
+                              "properties": {
+                                "status": {
+                                  "type": "string"
+                                },
+                                "phase_results": {
+                                  "type": "array",
+                                  "items": {
+                                    "type": "object",
+                                    "additionalProperties": false,
+                                    "required": [
+                                      "node_id",
+                                      "collection",
+                                      "setup",
+                                      "call",
+                                      "teardown",
+                                      "error_code"
+                                    ],
+                                    "properties": {
+                                      "node_id": {
+                                        "type": "string"
+                                      },
+                                      "collection": {
+                                        "enum": [
+                                          "passed",
+                                          "error"
+                                        ]
+                                      },
+                                      "setup": {
+                                        "enum": [
+                                          "passed",
+                                          "error",
+                                          "skipped",
+                                          "none"
+                                        ]
+                                      },
+                                      "call": {
+                                        "enum": [
+                                          "passed",
+                                          "failed",
+                                          "skipped",
+                                          "xfailed",
+                                          "xpassed",
+                                          "none"
+                                        ]
+                                      },
+                                      "teardown": {
+                                        "enum": [
+                                          "passed",
+                                          "error",
+                                          "none"
+                                        ]
+                                      },
+                                      "error_code": {
+                                        "anyOf": [
+                                          {
+                                            "type": "string"
+                                          },
+                                          {
+                                            "type": "null"
+                                          }
+                                        ]
+                                      }
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        }
+                      },
+                      "mutant_results": {
+                        "type": "object",
+                        "additionalProperties": {
+                          "type": "object",
+                          "additionalProperties": false,
+                          "required": [
+                            "outcome",
+                            "error_code",
+                            "reason",
+                            "detail",
+                            "phase_results"
+                          ],
+                          "properties": {
+                            "outcome": {
+                              "enum": [
+                                "KILLED",
+                                "SURVIVED",
+                                "INVALID_MUTANT",
+                                "TIMEOUT",
+                                "INFRASTRUCTURE_ERROR",
+                                "COLLECTION_ERROR",
+                                "TEST_ERROR",
+                                "EMPTY_CLAIM",
+                                "NO_EXECUTED_TESTS",
+                                "INCOMPLETE_EXECUTION",
+                                "NOT_RUN"
+                              ]
+                            },
+                            "error_code": {
+                              "anyOf": [
+                                {
+                                  "type": "string"
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            },
+                            "reason": {
+                              "anyOf": [
+                                {
+                                  "type": "string"
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            },
+                            "detail": {
+                              "type": "object"
+                            },
+                            "phase_results": {
+                              "type": "array",
+                              "items": {
+                                "type": "object",
+                                "additionalProperties": false,
+                                "required": [
+                                  "node_id",
+                                  "collection",
+                                  "setup",
+                                  "call",
+                                  "teardown",
+                                  "error_code"
+                                ],
+                                "properties": {
+                                  "node_id": {
+                                    "type": "string"
+                                  },
+                                  "collection": {
+                                    "enum": [
+                                      "passed",
+                                      "error"
+                                    ]
+                                  },
+                                  "setup": {
+                                    "enum": [
+                                      "passed",
+                                      "error",
+                                      "skipped",
+                                      "none"
+                                    ]
+                                  },
+                                  "call": {
+                                    "enum": [
+                                      "passed",
+                                      "failed",
+                                      "skipped",
+                                      "xfailed",
+                                      "xpassed",
+                                      "none"
+                                    ]
+                                  },
+                                  "teardown": {
+                                    "enum": [
+                                      "passed",
+                                      "error",
+                                      "none"
+                                    ]
+                                  },
+                                  "error_code": {
+                                    "anyOf": [
+                                      {
+                                        "type": "string"
+                                      },
+                                      {
+                                        "type": "null"
+                                      }
+                                    ]
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        },
+                        "propertyNames": {
+                          "pattern": "^m1-[0-9a-f]{64}$"
+                        }
+                      },
+                      "challenge_results": {
+                        "type": "object",
+                        "additionalProperties": {
+                          "type": "object",
+                          "additionalProperties": false,
+                          "required": [
+                            "outcome",
+                            "error_code",
+                            "reason",
+                            "detail",
+                            "phase_results"
+                          ],
+                          "properties": {
+                            "outcome": {
+                              "enum": [
+                                "KILLED",
+                                "SURVIVED",
+                                "INVALID_MUTANT",
+                                "TIMEOUT",
+                                "INFRASTRUCTURE_ERROR",
+                                "COLLECTION_ERROR",
+                                "TEST_ERROR",
+                                "EMPTY_CLAIM",
+                                "NO_EXECUTED_TESTS",
+                                "INCOMPLETE_EXECUTION",
+                                "NOT_RUN"
+                              ]
+                            },
+                            "error_code": {
+                              "anyOf": [
+                                {
+                                  "type": "string"
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            },
+                            "reason": {
+                              "anyOf": [
+                                {
+                                  "type": "string"
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            },
+                            "detail": {
+                              "type": "object"
+                            },
+                            "phase_results": {
+                              "type": "array",
+                              "items": {
+                                "type": "object",
+                                "additionalProperties": false,
+                                "required": [
+                                  "node_id",
+                                  "collection",
+                                  "setup",
+                                  "call",
+                                  "teardown",
+                                  "error_code"
+                                ],
+                                "properties": {
+                                  "node_id": {
+                                    "type": "string"
+                                  },
+                                  "collection": {
+                                    "enum": [
+                                      "passed",
+                                      "error"
+                                    ]
+                                  },
+                                  "setup": {
+                                    "enum": [
+                                      "passed",
+                                      "error",
+                                      "skipped",
+                                      "none"
+                                    ]
+                                  },
+                                  "call": {
+                                    "enum": [
+                                      "passed",
+                                      "failed",
+                                      "skipped",
+                                      "xfailed",
+                                      "xpassed",
+                                      "none"
+                                    ]
+                                  },
+                                  "teardown": {
+                                    "enum": [
+                                      "passed",
+                                      "error",
+                                      "none"
+                                    ]
+                                  },
+                                  "error_code": {
+                                    "anyOf": [
+                                      {
+                                        "type": "string"
+                                      },
+                                      {
+                                        "type": "null"
+                                      }
+                                    ]
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        }
+                      },
+                      "summary": {
+                        "type": "object",
+                        "additionalProperties": false,
+                        "required": [
+                          "planned_mutants",
+                          "counts",
+                          "adequacy",
+                          "incomplete_analysis"
+                        ],
+                        "properties": {
+                          "planned_mutants": {
+                            "type": "integer",
+                            "minimum": -9007199254740991,
+                            "maximum": 9007199254740991
+                          },
+                          "counts": {
+                            "type": "object",
+                            "additionalProperties": false,
+                            "required": [
+                              "KILLED",
+                              "SURVIVED",
+                              "INVALID_MUTANT",
+                              "TIMEOUT",
+                              "INFRASTRUCTURE_ERROR",
+                              "COLLECTION_ERROR",
+                              "TEST_ERROR",
+                              "EMPTY_CLAIM",
+                              "NO_EXECUTED_TESTS",
+                              "INCOMPLETE_EXECUTION",
+                              "NOT_RUN"
+                            ],
+                            "properties": {
+                              "KILLED": {
+                                "type": "integer",
+                                "minimum": -9007199254740991,
+                                "maximum": 9007199254740991
+                              },
+                              "SURVIVED": {
+                                "type": "integer",
+                                "minimum": -9007199254740991,
+                                "maximum": 9007199254740991
+                              },
+                              "INVALID_MUTANT": {
+                                "type": "integer",
+                                "minimum": -9007199254740991,
+                                "maximum": 9007199254740991
+                              },
+                              "TIMEOUT": {
+                                "type": "integer",
+                                "minimum": -9007199254740991,
+                                "maximum": 9007199254740991
+                              },
+                              "INFRASTRUCTURE_ERROR": {
+                                "type": "integer",
+                                "minimum": -9007199254740991,
+                                "maximum": 9007199254740991
+                              },
+                              "COLLECTION_ERROR": {
+                                "type": "integer",
+                                "minimum": -9007199254740991,
+                                "maximum": 9007199254740991
+                              },
+                              "TEST_ERROR": {
+                                "type": "integer",
+                                "minimum": -9007199254740991,
+                                "maximum": 9007199254740991
+                              },
+                              "EMPTY_CLAIM": {
+                                "type": "integer",
+                                "minimum": -9007199254740991,
+                                "maximum": 9007199254740991
+                              },
+                              "NO_EXECUTED_TESTS": {
+                                "type": "integer",
+                                "minimum": -9007199254740991,
+                                "maximum": 9007199254740991
+                              },
+                              "INCOMPLETE_EXECUTION": {
+                                "type": "integer",
+                                "minimum": -9007199254740991,
+                                "maximum": 9007199254740991
+                              },
+                              "NOT_RUN": {
+                                "type": "integer",
+                                "minimum": -9007199254740991,
+                                "maximum": 9007199254740991
+                              }
+                            }
+                          },
+                          "adequacy": {
+                            "anyOf": [
+                              {
+                                "type": "object",
+                                "additionalProperties": false,
+                                "required": [
+                                  "killed",
+                                  "conclusive"
+                                ],
+                                "properties": {
+                                  "killed": {
+                                    "type": "integer",
+                                    "minimum": -9007199254740991,
+                                    "maximum": 9007199254740991
+                                  },
+                                  "conclusive": {
+                                    "type": "integer",
+                                    "minimum": -9007199254740991,
+                                    "maximum": 9007199254740991
+                                  }
+                                }
+                              },
+                              {
+                                "const": "N/A"
+                              }
+                            ]
+                          },
+                          "incomplete_analysis": {
+                            "type": "boolean"
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "weak": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "requirements"
+              ],
+              "properties": {
+                "requirements": {
+                  "type": "object",
+                  "additionalProperties": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "claim",
+                      "baseline",
+                      "mutant_results",
+                      "challenge_results",
+                      "summary"
+                    ],
+                    "properties": {
+                      "claim": {
+                        "type": "array",
+                        "items": {
+                          "type": "string"
+                        }
+                      },
+                      "baseline": {
+                        "type": "object",
+                        "additionalProperties": false,
+                        "required": [
+                          "outcome",
+                          "error_code",
+                          "reason",
+                          "detail",
+                          "samples"
+                        ],
+                        "properties": {
+                          "outcome": {
+                            "enum": [
+                              "PASS",
+                              "EMPTY_CLAIM",
+                              "BASELINE_FAILED",
+                              "UNSTABLE_BASELINE",
+                              "NOT_RUN"
+                            ]
+                          },
+                          "error_code": {
+                            "anyOf": [
+                              {
+                                "type": "string"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "reason": {
+                            "anyOf": [
+                              {
+                                "type": "string"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "detail": {
+                            "type": "object"
+                          },
+                          "samples": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "additionalProperties": false,
+                              "required": [
+                                "status",
+                                "phase_results"
+                              ],
+                              "properties": {
+                                "status": {
+                                  "type": "string"
+                                },
+                                "phase_results": {
+                                  "type": "array",
+                                  "items": {
+                                    "type": "object",
+                                    "additionalProperties": false,
+                                    "required": [
+                                      "node_id",
+                                      "collection",
+                                      "setup",
+                                      "call",
+                                      "teardown",
+                                      "error_code"
+                                    ],
+                                    "properties": {
+                                      "node_id": {
+                                        "type": "string"
+                                      },
+                                      "collection": {
+                                        "enum": [
+                                          "passed",
+                                          "error"
+                                        ]
+                                      },
+                                      "setup": {
+                                        "enum": [
+                                          "passed",
+                                          "error",
+                                          "skipped",
+                                          "none"
+                                        ]
+                                      },
+                                      "call": {
+                                        "enum": [
+                                          "passed",
+                                          "failed",
+                                          "skipped",
+                                          "xfailed",
+                                          "xpassed",
+                                          "none"
+                                        ]
+                                      },
+                                      "teardown": {
+                                        "enum": [
+                                          "passed",
+                                          "error",
+                                          "none"
+                                        ]
+                                      },
+                                      "error_code": {
+                                        "anyOf": [
+                                          {
+                                            "type": "string"
+                                          },
+                                          {
+                                            "type": "null"
+                                          }
+                                        ]
+                                      }
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        }
+                      },
+                      "mutant_results": {
+                        "type": "object",
+                        "additionalProperties": {
+                          "type": "object",
+                          "additionalProperties": false,
+                          "required": [
+                            "outcome",
+                            "error_code",
+                            "reason",
+                            "detail",
+                            "phase_results"
+                          ],
+                          "properties": {
+                            "outcome": {
+                              "enum": [
+                                "KILLED",
+                                "SURVIVED",
+                                "INVALID_MUTANT",
+                                "TIMEOUT",
+                                "INFRASTRUCTURE_ERROR",
+                                "COLLECTION_ERROR",
+                                "TEST_ERROR",
+                                "EMPTY_CLAIM",
+                                "NO_EXECUTED_TESTS",
+                                "INCOMPLETE_EXECUTION",
+                                "NOT_RUN"
+                              ]
+                            },
+                            "error_code": {
+                              "anyOf": [
+                                {
+                                  "type": "string"
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            },
+                            "reason": {
+                              "anyOf": [
+                                {
+                                  "type": "string"
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            },
+                            "detail": {
+                              "type": "object"
+                            },
+                            "phase_results": {
+                              "type": "array",
+                              "items": {
+                                "type": "object",
+                                "additionalProperties": false,
+                                "required": [
+                                  "node_id",
+                                  "collection",
+                                  "setup",
+                                  "call",
+                                  "teardown",
+                                  "error_code"
+                                ],
+                                "properties": {
+                                  "node_id": {
+                                    "type": "string"
+                                  },
+                                  "collection": {
+                                    "enum": [
+                                      "passed",
+                                      "error"
+                                    ]
+                                  },
+                                  "setup": {
+                                    "enum": [
+                                      "passed",
+                                      "error",
+                                      "skipped",
+                                      "none"
+                                    ]
+                                  },
+                                  "call": {
+                                    "enum": [
+                                      "passed",
+                                      "failed",
+                                      "skipped",
+                                      "xfailed",
+                                      "xpassed",
+                                      "none"
+                                    ]
+                                  },
+                                  "teardown": {
+                                    "enum": [
+                                      "passed",
+                                      "error",
+                                      "none"
+                                    ]
+                                  },
+                                  "error_code": {
+                                    "anyOf": [
+                                      {
+                                        "type": "string"
+                                      },
+                                      {
+                                        "type": "null"
+                                      }
+                                    ]
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        },
+                        "propertyNames": {
+                          "pattern": "^m1-[0-9a-f]{64}$"
+                        }
+                      },
+                      "challenge_results": {
+                        "type": "object",
+                        "additionalProperties": {
+                          "type": "object",
+                          "additionalProperties": false,
+                          "required": [
+                            "outcome",
+                            "error_code",
+                            "reason",
+                            "detail",
+                            "phase_results"
+                          ],
+                          "properties": {
+                            "outcome": {
+                              "enum": [
+                                "KILLED",
+                                "SURVIVED",
+                                "INVALID_MUTANT",
+                                "TIMEOUT",
+                                "INFRASTRUCTURE_ERROR",
+                                "COLLECTION_ERROR",
+                                "TEST_ERROR",
+                                "EMPTY_CLAIM",
+                                "NO_EXECUTED_TESTS",
+                                "INCOMPLETE_EXECUTION",
+                                "NOT_RUN"
+                              ]
+                            },
+                            "error_code": {
+                              "anyOf": [
+                                {
+                                  "type": "string"
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            },
+                            "reason": {
+                              "anyOf": [
+                                {
+                                  "type": "string"
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            },
+                            "detail": {
+                              "type": "object"
+                            },
+                            "phase_results": {
+                              "type": "array",
+                              "items": {
+                                "type": "object",
+                                "additionalProperties": false,
+                                "required": [
+                                  "node_id",
+                                  "collection",
+                                  "setup",
+                                  "call",
+                                  "teardown",
+                                  "error_code"
+                                ],
+                                "properties": {
+                                  "node_id": {
+                                    "type": "string"
+                                  },
+                                  "collection": {
+                                    "enum": [
+                                      "passed",
+                                      "error"
+                                    ]
+                                  },
+                                  "setup": {
+                                    "enum": [
+                                      "passed",
+                                      "error",
+                                      "skipped",
+                                      "none"
+                                    ]
+                                  },
+                                  "call": {
+                                    "enum": [
+                                      "passed",
+                                      "failed",
+                                      "skipped",
+                                      "xfailed",
+                                      "xpassed",
+                                      "none"
+                                    ]
+                                  },
+                                  "teardown": {
+                                    "enum": [
+                                      "passed",
+                                      "error",
+                                      "none"
+                                    ]
+                                  },
+                                  "error_code": {
+                                    "anyOf": [
+                                      {
+                                        "type": "string"
+                                      },
+                                      {
+                                        "type": "null"
+                                      }
+                                    ]
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        }
+                      },
+                      "summary": {
+                        "type": "object",
+                        "additionalProperties": false,
+                        "required": [
+                          "planned_mutants",
+                          "counts",
+                          "adequacy",
+                          "incomplete_analysis"
+                        ],
+                        "properties": {
+                          "planned_mutants": {
+                            "type": "integer",
+                            "minimum": -9007199254740991,
+                            "maximum": 9007199254740991
+                          },
+                          "counts": {
+                            "type": "object",
+                            "additionalProperties": false,
+                            "required": [
+                              "KILLED",
+                              "SURVIVED",
+                              "INVALID_MUTANT",
+                              "TIMEOUT",
+                              "INFRASTRUCTURE_ERROR",
+                              "COLLECTION_ERROR",
+                              "TEST_ERROR",
+                              "EMPTY_CLAIM",
+                              "NO_EXECUTED_TESTS",
+                              "INCOMPLETE_EXECUTION",
+                              "NOT_RUN"
+                            ],
+                            "properties": {
+                              "KILLED": {
+                                "type": "integer",
+                                "minimum": -9007199254740991,
+                                "maximum": 9007199254740991
+                              },
+                              "SURVIVED": {
+                                "type": "integer",
+                                "minimum": -9007199254740991,
+                                "maximum": 9007199254740991
+                              },
+                              "INVALID_MUTANT": {
+                                "type": "integer",
+                                "minimum": -9007199254740991,
+                                "maximum": 9007199254740991
+                              },
+                              "TIMEOUT": {
+                                "type": "integer",
+                                "minimum": -9007199254740991,
+                                "maximum": 9007199254740991
+                              },
+                              "INFRASTRUCTURE_ERROR": {
+                                "type": "integer",
+                                "minimum": -9007199254740991,
+                                "maximum": 9007199254740991
+                              },
+                              "COLLECTION_ERROR": {
+                                "type": "integer",
+                                "minimum": -9007199254740991,
+                                "maximum": 9007199254740991
+                              },
+                              "TEST_ERROR": {
+                                "type": "integer",
+                                "minimum": -9007199254740991,
+                                "maximum": 9007199254740991
+                              },
+                              "EMPTY_CLAIM": {
+                                "type": "integer",
+                                "minimum": -9007199254740991,
+                                "maximum": 9007199254740991
+                              },
+                              "NO_EXECUTED_TESTS": {
+                                "type": "integer",
+                                "minimum": -9007199254740991,
+                                "maximum": 9007199254740991
+                              },
+                              "INCOMPLETE_EXECUTION": {
+                                "type": "integer",
+                                "minimum": -9007199254740991,
+                                "maximum": 9007199254740991
+                              },
+                              "NOT_RUN": {
+                                "type": "integer",
+                                "minimum": -9007199254740991,
+                                "maximum": 9007199254740991
+                              }
+                            }
+                          },
+                          "adequacy": {
+                            "anyOf": [
+                              {
+                                "type": "object",
+                                "additionalProperties": false,
+                                "required": [
+                                  "killed",
+                                  "conclusive"
+                                ],
+                                "properties": {
+                                  "killed": {
+                                    "type": "integer",
+                                    "minimum": -9007199254740991,
+                                    "maximum": 9007199254740991
+                                  },
+                                  "conclusive": {
+                                    "type": "integer",
+                                    "minimum": -9007199254740991,
+                                    "maximum": 9007199254740991
+                                  }
+                                }
+                              },
+                              {
+                                "const": "N/A"
+                              }
+                            ]
+                          },
+                          "incomplete_analysis": {
+                            "type": "boolean"
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "comparisons": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "weak_survived_improved_killed",
+              "weak_killed_improved_survived",
+              "improved_survived"
+            ],
+            "properties": {
+              "weak_survived_improved_killed": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "weak_killed_improved_survived": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "improved_survived": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "run_metadata": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "run_id",
+        "evidence_source",
+        "run_status",
+        "failure",
+        "started_at",
+        "finished_at",
+        "durations",
+        "provenance",
+        "diagnostics",
+        "cleanup_failures"
+      ],
+      "properties": {
+        "run_id": {
+          "type": "string"
+        },
+        "evidence_source": {
+          "enum": [
+            "live",
+            "recorded"
+          ]
+        },
+        "run_status": {
+          "enum": [
+            "completed",
+            "failed"
+          ]
+        },
+        "failure": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "started_at": {
+          "type": "string"
+        },
+        "finished_at": {
+          "type": "string"
+        },
+        "durations": {
+          "type": "object"
+        },
+        "provenance": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "evaluated_source_revision",
+            "python_version",
+            "os",
+            "environment_label",
+            "deployment"
+          ],
+          "properties": {
+            "evaluated_source_revision": {
+              "type": "string"
+            },
+            "python_version": {
+              "type": "string"
+            },
+            "os": {
+              "type": "string"
+            },
+            "environment_label": {
+              "type": "string"
+            },
+            "deployment": {
+              "type": "object"
+            }
+          }
+        },
+        "diagnostics": {
+          "type": "object"
+        },
+        "cleanup_failures": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          }
+        }
+      }
+    }
+  }
+}
