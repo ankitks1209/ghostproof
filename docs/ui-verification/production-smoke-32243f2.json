@@ -1,0 +1,53 @@
+{
+ "390": {
+  "h1": "GhostProof",
+  "headline": "Your tests pass. Would they catch the bug?",
+  "badge": "Recorded evidencerecorded 2026-12-04T12:10:13Z, local, revision 4e59e35",
+  "cmp": [
+   "Weak suite: 3 of 6 requirement-associated generated mutants detected by the claimed tests.",
+   "Improved suite: 6 of 6 requirement-associated generated mutants detected by the claimed tests."
+  ],
+  "dnaCells": 14,
+  "hash": "31c51b18b3f4…",
+  "backend": "Backend: live (0.1.0)Run live verification",
+  "github": "https://github.com/ankitks1209/ghostproof",
+  "scope": true,
+  "overflow": 0,
+  "title": "GhostProof",
+  "selected": "Selected: PAY-001, mutant m1-5a4d4e9ccb75, 500 <= error.status < 600 replaced by 500 < err",
+  "trace": "improved tests_improved/test_retry.py::test_server_status_range_is_transient[500-True]",
+  "requests": [
+   "GET https://ghostproof.pages.dev/",
+   "GET https://ghostproof.pages.dev/assets/*",
+   "GET https://ghostproof-backend-rhmi.onrender.com/api/v1/health",
+   "GET https://ghostproof-backend-rhmi.onrender.com/api/v1/fixtures"
+  ],
+  "errors": []
+ },
+ "1440": {
+  "h1": "GhostProof",
+  "headline": "Your tests pass. Would they catch the bug?",
+  "badge": "Recorded evidencerecorded 2026-12-04T12:10:13Z, local, revision 4e59e35",
+  "cmp": [
+   "Weak suite: 3 of 6 requirement-associated generated mutants detected by the claimed tests.",
+   "Improved suite: 6 of 6 requirement-associated generated mutants detected by the claimed tests."
+  ],
+  "dnaCells": 14,
+  "hash": "31c51b18b3f4…",
+  "backend": "Backend: live (0.1.0)Run live verification",
+  "github": "https://github.com/ankitks1209/ghostproof",
+  "scope": true,
+  "overflow": 0,
+  "title": "GhostProof",
+  "selected": "Selected: PAY-001, mutant m1-5a4d4e9ccb75, 500 <= error.status < 600 replaced by 500 < err",
+  "trace": "improved tests_improved/test_retry.py::test_server_status_range_is_transient[500-True]",
+  "requests": [
+   "GET https://ghostproof.pages.dev/",
+   "GET https://ghostproof.pages.dev/assets/*",
+   "GET https://ghostproof-backend-rhmi.onrender.com/api/v1/health",
+   "GET https://ghostproof.pages.dev/favicon.svg",
+   "GET https://ghostproof-backend-rhmi.onrender.com/api/v1/fixtures"
+  ],
+  "errors": []
+ }
+}

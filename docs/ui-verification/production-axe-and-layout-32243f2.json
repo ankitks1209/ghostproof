@@ -1,0 +1,242 @@
+[
+ {
+  "w": 1440,
+  "h": 900,
+  "errors": [],
+  "metrics": {
+   "overflowX": 0,
+   "dnaMin": 44,
+   "smallestControls": [
+    [
+     "SUMMARY:Per-requirement counts and ade",
+     24
+    ],
+    [
+     "BUTTON:PAY-001, mutant m1-3ee5384d65e",
+     24
+    ],
+    [
+     "BUTTON:PAY-001, mutant m1-4d2e81bc92d",
+     24
+    ],
+    [
+     "BUTTON:PAY-001, mutant m1-5a4d4e9ccb7",
+     24
+    ]
+   ],
+   "fonts": [
+    "IBM Plex Sans 400 normal",
+    "IBM Plex Sans 600 normal",
+    "IBM Plex Mono 400 normal",
+    "IBM Plex Mono 500 normal",
+    "IBM Plex Serif 400 italic"
+   ],
+   "title": "GhostProof"
+  },
+  "axe": [],
+  "external": [
+   "https://ghostproof-backend-rhmi.onrender.com/api/v1/health",
+   "https://ghostproof-backend-rhmi.onrender.com/api/v1/fixtures"
+  ]
+ },
+ {
+  "w": 1280,
+  "h": 800,
+  "errors": [],
+  "metrics": {
+   "overflowX": 0,
+   "dnaMin": 44,
+   "smallestControls": [
+    [
+     "SUMMARY:Per-requirement counts and ade",
+     24
+    ],
+    [
+     "BUTTON:PAY-001, mutant m1-3ee5384d65e",
+     24
+    ],
+    [
+     "BUTTON:PAY-001, mutant m1-4d2e81bc92d",
+     24
+    ],
+    [
+     "BUTTON:PAY-001, mutant m1-5a4d4e9ccb7",
+     24
+    ]
+   ],
+   "fonts": [
+    "IBM Plex Sans 400 normal",
+    "IBM Plex Sans 600 normal",
+    "IBM Plex Mono 400 normal",
+    "IBM Plex Mono 500 normal",
+    "IBM Plex Serif 400 italic"
+   ],
+   "title": "GhostProof"
+  },
+  "axe": [],
+  "external": [
+   "https://ghostproof-backend-rhmi.onrender.com/api/v1/health",
+   "https://ghostproof-backend-rhmi.onrender.com/api/v1/fixtures"
+  ]
+ },
+ {
+  "w": 1024,
+  "h": 768,
+  "errors": [],
+  "metrics": {
+   "overflowX": 0,
+   "dnaMin": 44,
+   "smallestControls": [
+    [
+     "SUMMARY:Per-requirement counts and ade",
+     24
+    ],
+    [
+     "BUTTON:PAY-001, mutant m1-3ee5384d65e",
+     24
+    ],
+    [
+     "BUTTON:PAY-001, mutant m1-4d2e81bc92d",
+     24
+    ],
+    [
+     "BUTTON:PAY-001, mutant m1-5a4d4e9ccb7",
+     24
+    ]
+   ],
+   "fonts": [
+    "IBM Plex Sans 400 normal",
+    "IBM Plex Sans 600 normal",
+    "IBM Plex Mono 400 normal",
+    "IBM Plex Mono 500 normal",
+    "IBM Plex Serif 400 italic"
+   ],
+   "title": "GhostProof"
+  },
+  "axe": [],
+  "external": [
+   "https://ghostproof-backend-rhmi.onrender.com/api/v1/health",
+   "https://ghostproof-backend-rhmi.onrender.com/api/v1/fixtures"
+  ]
+ },
+ {
+  "w": 900,
+  "h": 800,
+  "errors": [],
+  "metrics": {
+   "overflowX": 0,
+   "dnaMin": 44,
+   "smallestControls": [
+    [
+     "SUMMARY:Per-requirement counts and ade",
+     24
+    ],
+    [
+     "BUTTON:PAY-001, mutant m1-3ee5384d65e",
+     24
+    ],
+    [
+     "BUTTON:PAY-001, mutant m1-4d2e81bc92d",
+     24
+    ],
+    [
+     "BUTTON:PAY-001, mutant m1-5a4d4e9ccb7",
+     24
+    ]
+   ],
+   "fonts": [
+    "IBM Plex Sans 400 normal",
+    "IBM Plex Sans 600 normal",
+    "IBM Plex Mono 400 normal",
+    "IBM Plex Mono 500 normal",
+    "IBM Plex Serif 400 italic"
+   ],
+   "title": "GhostProof"
+  },
+  "axe": [],
+  "external": [
+   "https://ghostproof-backend-rhmi.onrender.com/api/v1/health",
+   "https://ghostproof-backend-rhmi.onrender.com/api/v1/fixtures"
+  ]
+ },
+ {
+  "w": 768,
+  "h": 1024,
+  "errors": [],
+  "metrics": {
+   "overflowX": 0,
+   "dnaMin": 44,
+   "smallestControls": [
+    [
+     "SUMMARY:Per-requirement counts and ade",
+     24
+    ],
+    [
+     "BUTTON:PAY-001, mutant m1-3ee5384d65e",
+     24
+    ],
+    [
+     "BUTTON:PAY-001, mutant m1-4d2e81bc92d",
+     24
+    ],
+    [
+     "BUTTON:PAY-001, mutant m1-5a4d4e9ccb7",
+     24
+    ]
+   ],
+   "fonts": [
+    "IBM Plex Sans 400 normal",
+    "IBM Plex Sans 600 normal",
+    "IBM Plex Mono 400 normal",
+    "IBM Plex Mono 500 normal",
+    "IBM Plex Serif 400 italic"
+   ],
+   "title": "GhostProof"
+  },
+  "axe": [],
+  "external": [
+   "https://ghostproof-backend-rhmi.onrender.com/api/v1/health",
+   "https://ghostproof-backend-rhmi.onrender.com/api/v1/fixtures"
+  ]
+ },
+ {
+  "w": 390,
+  "h": 844,
+  "errors": [],
+  "metrics": {
+   "overflowX": 0,
+   "dnaMin": 44,
+   "smallestControls": [
+    [
+     "BUTTON:PAY-001, mutant m1-3ee5384d65e",
+     24
+    ],
+    [
+     "BUTTON:PAY-001, mutant m1-4d2e81bc92d",
+     24
+    ],
+    [
+     "BUTTON:PAY-001, mutant m1-5a4d4e9ccb7",
+     24
+    ],
+    [
+     "BUTTON:PAY-001, mutant m1-dd1cf6c883f",
+     24
+    ]
+   ],
+   "fonts": [
+    "IBM Plex Sans 400 normal",
+    "IBM Plex Sans 600 normal",
+    "IBM Plex Mono 400 normal",
+    "IBM Plex Mono 500 normal",
+    "IBM Plex Serif 400 italic"
+   ],
+   "title": "GhostProof"
+  },
+  "axe": [],
+  "external": [
+   "https://ghostproof-backend-rhmi.onrender.com/api/v1/health",
+   "https://ghostproof-backend-rhmi.onrender.com/api/v1/fixtures"
+  ]
+ }
+]
