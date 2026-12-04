@@ -40,11 +40,13 @@ export function ProvenanceTable({ report }: { report: Report }) {
     ...Object.entries(ci.runtime_versions).map(([k, v]): [string, string] => [`Runtime version: ${k}`, v]),
   ];
   return (
+    <div className="table-scroll" tabIndex={0} role="region" aria-label={"Provenance and comparable inputs"}>
     <table>
       <caption>Provenance and comparable inputs</caption>
       <thead><tr><th scope="col">Field</th><th scope="col">Value</th></tr></thead>
       <tbody>{rows.map(([k, v]) => <tr key={k}><th scope="row">{k}</th><td>{v}</td></tr>)}</tbody>
     </table>
+    </div>
   );
 }
 
@@ -62,6 +64,7 @@ export function RequirementSummaryTable({ report }: { report: Report }) {
   const payload = report.evidence_payload;
   const reqs = Object.keys(payload.scenarios.weak.requirements).sort();
   return (
+    <div className="table-scroll" tabIndex={0} role="region" aria-label={"Generated-mutant outcomes per requirement"}>
     <table>
       <caption>Generated-mutant outcomes per requirement and test suite (the predeclared controlled challenge is not counted here)</caption>
       <thead>
@@ -87,6 +90,7 @@ export function RequirementSummaryTable({ report }: { report: Report }) {
         }))}
       </tbody>
     </table>
+    </div>
   );
 }
 
@@ -110,6 +114,7 @@ export function MutantTable({ report }: { report: Report }) {
   for (const m of p.mutation.inventory) for (const r of m.requirement_ids) rows.push({ req: r, m });
   rows.sort((a, b) => (a.req < b.req ? -1 : a.req > b.req ? 1 : 0));
   return (
+    <div className="table-scroll" tabIndex={0} role="region" aria-label={"Generated mutants and their outcomes"}>
     <table>
       <caption>Generated mutants (requirement-associated) and their outcomes in each test suite</caption>
       <thead>
@@ -127,6 +132,7 @@ export function MutantTable({ report }: { report: Report }) {
         ))}
       </tbody>
     </table>
+    </div>
   );
 }
 
@@ -139,6 +145,7 @@ export function ComparisonTables({ report }: { report: Report }) {
     ["improved_survived", `SURVIVED in the improved suite (${p.labels["survivor"]})`],
   ];
   return (
+    <div className="table-scroll" tabIndex={0} role="region" aria-label={"Weak versus improved by outcome pair"}>
     <table>
       <caption>Weak versus improved: mutants listed by outcome pair</caption>
       <thead><tr><th scope="col">Requirement</th><th scope="col">Outcome pair</th><th scope="col">Count</th><th scope="col">Mutants</th></tr></thead>
@@ -151,12 +158,14 @@ export function ComparisonTables({ report }: { report: Report }) {
         )))}
       </tbody>
     </table>
+    </div>
   );
 }
 
 export function ControlledChallengeTable({ report }: { report: Report }) {
   const p = report.evidence_payload;
   return (
+    <div className="table-scroll" tabIndex={0} role="region" aria-label={"Controlled challenge"}>
     <table>
       <caption>{p.labels["controlled_challenge"]} (reported separately from generated mutants)</caption>
       <thead><tr><th scope="col">Challenge</th><th scope="col">Requirement</th><th scope="col">Description</th>
@@ -172,6 +181,7 @@ export function ControlledChallengeTable({ report }: { report: Report }) {
         ))}
       </tbody>
     </table>
+    </div>
   );
 }
 
@@ -196,6 +206,7 @@ function MutantDiff({ m, snapshot }: { m: Mutant; snapshot: Snapshot | null }) {
   return (
     <details>
       <summary><code>{m.mutant_id.slice(0, 15)}</code>: {m.family}, {m.file} line {m.diff.first_line}</summary>
+      <div className="table-scroll" tabIndex={0} role="region" aria-label={`Changed lines of ${m.mutant_id}`}>
       <table>
         <caption>Changed lines of {m.mutant_id}</caption>
         <thead><tr><th scope="col">Version</th><th scope="col">Source (starting at line {m.diff.first_line})</th></tr></thead>
@@ -204,6 +215,7 @@ function MutantDiff({ m, snapshot }: { m: Mutant; snapshot: Snapshot | null }) {
           <tr><th scope="row">Mutated</th><td><pre>{m.diff.mutated_lines.join("\n")}</pre></td></tr>
         </tbody>
       </table>
+      </div>
       {whole !== null && <><p>Whole mutated file (rebuilt from verified context; its SHA-256 equals mutant_source_sha256):</p><pre>{whole}</pre></>}
     </details>
   );

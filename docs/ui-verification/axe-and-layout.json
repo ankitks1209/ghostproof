@@ -5,23 +5,23 @@
   "errors": [],
   "metrics": {
    "overflowX": 0,
-   "dnaMin": 28,
+   "dnaMin": 44,
    "smallestControls": [
     [
-     "SUMMARY:All 11 by 11 cells, including ",
+     "BUTTON:PAY-001, mutant m1-3ee5384d65e",
      24
     ],
     [
-     "SELECT:payment_retry (shown)",
-     28
+     "BUTTON:PAY-001, mutant m1-4d2e81bc92d",
+     24
     ],
     [
-     "SELECT:All requirementsPAY-001PAY-003",
-     28
+     "BUTTON:PAY-001, mutant m1-5a4d4e9ccb7",
+     24
     ],
     [
-     "INPUT:",
-     28
+     "BUTTON:PAY-001, mutant m1-dd1cf6c883f",
+     24
     ]
    ],
    "fonts": [
@@ -42,23 +42,23 @@
   "errors": [],
   "metrics": {
    "overflowX": 0,
-   "dnaMin": 28,
+   "dnaMin": 44,
    "smallestControls": [
     [
-     "SUMMARY:All 11 by 11 cells, including ",
+     "BUTTON:PAY-001, mutant m1-3ee5384d65e",
      24
     ],
     [
-     "BUTTON:Files",
-     28
+     "BUTTON:PAY-001, mutant m1-4d2e81bc92d",
+     24
     ],
     [
-     "SELECT:payment_retry (shown)",
-     28
+     "BUTTON:PAY-001, mutant m1-5a4d4e9ccb7",
+     24
     ],
     [
-     "SELECT:All requirementsPAY-001PAY-003",
-     28
+     "BUTTON:PAY-001, mutant m1-dd1cf6c883f",
+     24
     ]
    ],
    "fonts": [
@@ -79,23 +79,23 @@
   "errors": [],
   "metrics": {
    "overflowX": 0,
-   "dnaMin": 28,
+   "dnaMin": 44,
    "smallestControls": [
     [
-     "SUMMARY:All 11 by 11 cells, including ",
+     "BUTTON:PAY-001, mutant m1-3ee5384d65e",
      24
     ],
     [
-     "BUTTON:Files",
-     28
+     "BUTTON:PAY-001, mutant m1-4d2e81bc92d",
+     24
     ],
     [
-     "SELECT:payment_retry (shown)",
-     28
+     "BUTTON:PAY-001, mutant m1-5a4d4e9ccb7",
+     24
     ],
     [
-     "SELECT:All requirementsPAY-001PAY-003",
-     28
+     "BUTTON:PAY-001, mutant m1-dd1cf6c883f",
+     24
     ]
    ],
    "fonts": [
@@ -116,23 +116,23 @@
   "errors": [],
   "metrics": {
    "overflowX": 0,
-   "dnaMin": 28,
+   "dnaMin": 44,
    "smallestControls": [
     [
-     "SUMMARY:All 11 by 11 cells, including ",
+     "BUTTON:PAY-001, mutant m1-3ee5384d65e",
      24
     ],
     [
-     "BUTTON:Files",
-     28
+     "BUTTON:PAY-001, mutant m1-4d2e81bc92d",
+     24
     ],
     [
-     "SELECT:payment_retry (shown)",
-     28
+     "BUTTON:PAY-001, mutant m1-5a4d4e9ccb7",
+     24
     ],
     [
-     "SELECT:All requirementsPAY-001PAY-003",
-     28
+     "BUTTON:PAY-001, mutant m1-dd1cf6c883f",
+     24
     ]
    ],
    "fonts": [
@@ -153,23 +153,23 @@
   "errors": [],
   "metrics": {
    "overflowX": 0,
-   "dnaMin": 28,
+   "dnaMin": 44,
    "smallestControls": [
     [
-     "SUMMARY:All 11 by 11 cells, including ",
+     "BUTTON:PAY-001, mutant m1-3ee5384d65e",
      24
     ],
     [
-     "BUTTON:Files",
-     28
+     "BUTTON:PAY-001, mutant m1-4d2e81bc92d",
+     24
     ],
     [
-     "SELECT:payment_retry (shown)",
-     28
+     "BUTTON:PAY-001, mutant m1-5a4d4e9ccb7",
+     24
     ],
     [
-     "SELECT:All requirementsPAY-001PAY-003",
-     28
+     "BUTTON:PAY-001, mutant m1-dd1cf6c883f",
+     24
     ]
    ],
    "fonts": [
@@ -193,20 +193,20 @@
    "dnaMin": 44,
    "smallestControls": [
     [
-     "A:Skip to the source viewer",
-     44
+     "BUTTON:PAY-001, mutant m1-3ee5384d65e",
+     24
     ],
     [
-     "BUTTON:Files",
-     44
+     "BUTTON:PAY-001, mutant m1-4d2e81bc92d",
+     24
     ],
     [
-     "SELECT:payment_retry (shown)",
-     44
+     "BUTTON:PAY-001, mutant m1-5a4d4e9ccb7",
+     24
     ],
     [
-     "SELECT:All requirementsPAY-001PAY-003",
-     44
+     "BUTTON:PAY-001, mutant m1-dd1cf6c883f",
+     24
     ]
    ],
    "fonts": [

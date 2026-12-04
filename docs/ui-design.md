@@ -94,4 +94,20 @@ Browser: Google Chrome 158 headless, driven by `puppeteer-core` 26.0.0 from a te
 - **Only Chrome was tested.** Firefox and Safari were not run. No screen reader (VoiceOver, NVDA) was used, so announcements are verified only as live-region text, not as spoken.
 - **No component tests with a DOM test library** (task 15.7, optional). The browser scripts above are the component-level evidence.
 - The hosted Pages site and the hosted Backend have not been tested with this build. The Backend was local.
-- The visual design has had no human review of the rendered result yet.
+- The first rendered build was reviewed by the project owner, who withheld visual acceptance. Section 8 records the correction. The corrected build has **not** yet had a human visual review.
+
+## 8. Visual correction after the first human review (pending re-review)
+
+Functional behaviour was accepted. Visual acceptance was withheld. Tokens, fonts, layouts by width, shortcuts, outcome shapes and evidence semantics are unchanged. Only presentation and the markup needed for it changed. No gradient, card grid, decorative graphic or metric was added.
+
+- **Brand and hierarchy.** The wordmark is 28px with the product label "Counterfactual Workbench" under it. The header is two rows: wordmark, evidence label and actions; then the filters, Suite switch and Backend state. The evidence label is always present. Recorded evidence has a bone-2 left bar, a live run an amber one, and the words differ.
+- **Mutation DNA.** Cells are 44 by 48px with 24px glyphs (mobile 44px minimum). Groups are separated by space and the symbol is set on two lines (class, method). The glyph key and the per-requirement adequacy table sit beside the strip. The table is the same data as before, now a compact table instead of six sentences.
+- **Repository Explorer.** One file per row, directory in secondary tone, role and mutant count below, selected row marked by a bar. Requirements are a list, not a three-column table, and symbols break only at `.`, `::`, `/` and `_`.
+- **Ghost Lens.** The widest column. No inner scrolling: the page scrolls. Wrapped code keeps a hanging indent without cutting identifiers. Gutter marks are outcome glyphs in their own column (above the line on mobile). The selected mutant has an amber box on its operator. A selection bar states the mutant and both outcomes. The counterfactual shows original and modified lines side by side with the changed operator marked. The view no longer scrolls the page on first load.
+- **Parallel Realities.** A visual two by two (original and mutated code against weak and improved suite). The equivalent table remains in the page for assistive technology. Measured phase results are collapsed by default and are laid out one test per row so node ids wrap at separators.
+- **Evidence Flow.** Larger figure with column headings, nodes sized to their strand count, evenly spaced strands attached to each node, and a vertical layout on mobile whose labels wrap at underscores. The transition matrix sits beside it.
+- **Tables.** Every table that can overflow is a focusable, labelled scroll region. Page overflow is 0px at all six widths.
+
+Verified again in headless Chrome (outputs in `docs/ui-verification/`, screenshots in `docs/ui-verification/screenshots/`; the earlier build is in `screenshots/previous-design/`): axe-core 0 violations at 1440, 1280, 1024, 900, 768 and 390px; lowest rendered text contrast 5.87:1 and lowest control border 6.87:1; keyboard path, F6 cycle, reduced motion; no external requests. `live-1440.png` in `previous-design/` was taken against a local Backend on the earlier build and was not repeated.
+
+Known limits of this correction: a single token longer than the line (`max_attempts=DEFAULT_MAX_ATTEMPTS):` at 390px) is split because the code wraps instead of scrolling. The adequacy table scrolls horizontally at 390px. Only Chrome was used. The rendered design needs the owner's visual review.

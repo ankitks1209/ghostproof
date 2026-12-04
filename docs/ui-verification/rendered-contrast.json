@@ -4,17 +4,17 @@
    {
     "pair": "#a8a196 on #2a2620",
     "ratio": 5.87,
-    "count": 4
+    "count": 3
    },
    {
     "pair": "#a8a196 on #202226",
     "ratio": 6.22,
-    "count": 19
+    "count": 65
    },
    {
     "pair": "#a8a196 on #18191c",
     "ratio": 6.87,
-    "count": 389
+    "count": 259
    },
    {
     "pair": "#e0a458 on #2a2620",
@@ -24,12 +24,17 @@
    {
     "pair": "#a8a196 on #121315",
     "ratio": 7.26,
-    "count": 35
+    "count": 30
    },
    {
     "pair": "#e0a458 on #202226",
     "ratio": 7.3,
-    "count": 16
+    "count": 12
+   },
+   {
+    "pair": "#e0a458 on #18191c",
+    "ratio": 8.05,
+    "count": 1
    },
    {
     "pair": "#e0a458 on #121315",
@@ -39,29 +44,29 @@
    {
     "pair": "#e6e1d6 on #2a2620",
     "ratio": 11.53,
-    "count": 19
+    "count": 18
    },
    {
     "pair": "#e6e1d6 on #202226",
     "ratio": 12.22,
-    "count": 194
+    "count": 518
    },
    {
     "pair": "#e6e1d6 on #18191c",
     "ratio": 13.48,
-    "count": 579
+    "count": 636
    },
    {
     "pair": "#e6e1d6 on #121315",
     "ratio": 14.26,
-    "count": 46
+    "count": 45
    }
   ],
   "nonText": [
    {
     "pair": "#a8a196 on #18191c",
     "ratio": 6.87,
-    "count": 101
+    "count": 98
    },
    {
     "pair": "#e0a458 on #2a2620",
@@ -71,7 +76,7 @@
    {
     "pair": "#e0a458 on #18191c",
     "ratio": 8.05,
-    "count": 14
+    "count": 13
    }
   ]
  },
@@ -80,17 +85,17 @@
    {
     "pair": "#a8a196 on #2a2620",
     "ratio": 5.87,
-    "count": 16
+    "count": 12
    },
    {
     "pair": "#a8a196 on #202226",
     "ratio": 6.22,
-    "count": 76
+    "count": 116
    },
    {
     "pair": "#a8a196 on #18191c",
     "ratio": 6.87,
-    "count": 475
+    "count": 427
    },
    {
     "pair": "#e0a458 on #2a2620",
@@ -100,12 +105,17 @@
    {
     "pair": "#a8a196 on #121315",
     "ratio": 7.26,
-    "count": 128
+    "count": 120
    },
    {
     "pair": "#e0a458 on #202226",
     "ratio": 7.3,
-    "count": 25
+    "count": 17
+   },
+   {
+    "pair": "#e0a458 on #18191c",
+    "ratio": 8.05,
+    "count": 8
    },
    {
     "pair": "#e0a458 on #121315",
@@ -115,29 +125,29 @@
    {
     "pair": "#e6e1d6 on #2a2620",
     "ratio": 11.53,
-    "count": 40
+    "count": 36
    },
    {
     "pair": "#e6e1d6 on #202226",
     "ratio": 12.22,
-    "count": 358
+    "count": 1714
    },
    {
     "pair": "#e6e1d6 on #18191c",
     "ratio": 13.48,
-    "count": 1115
+    "count": 1111
    },
    {
     "pair": "#e6e1d6 on #121315",
     "ratio": 14.26,
-    "count": 127
+    "count": 138
    }
   ],
   "nonText": [
    {
     "pair": "#a8a196 on #18191c",
     "ratio": 6.87,
-    "count": 118
+    "count": 94
    },
    {
     "pair": "#e0a458 on #2a2620",
@@ -147,7 +157,7 @@
    {
     "pair": "#e0a458 on #18191c",
     "ratio": 8.05,
-    "count": 20
+    "count": 12
    }
   ]
  }

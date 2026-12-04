@@ -1,12 +1,12 @@
 // Ghost Lens: verified source with the selected mutation. Original and mutated whole-file views need a verified hash;
 // otherwise only the recorded diff is shown. Requirement association is not proof of coverage or specificity.
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import type { ReactNode } from "react";
 import { splitLines } from "../model/bytes.ts";
 import { assignLanes, changedRange, mutantLineSpans, segmentLine } from "../model/lens.ts";
 import type { LineSpan, Segment } from "../model/lens.ts";
-import { CLASS_LABEL, CLASS_MARK, OUTCOME_CLASS } from "../model/outcomes.ts";
+import { CLASS_LABEL, OUTCOME_CLASS } from "../model/outcomes.ts";
 import type { OutcomeClass } from "../model/outcomes.ts";
 import { describeResult } from "../model/workbench.ts";
 import type { Strand, Workbench } from "../model/workbench.ts";
@@ -16,6 +16,7 @@ import type { EvidenceView } from "../model/evidence.ts";
 import { reconstructMutatedFile } from "../report/snapshot.ts";
 import type { Diff } from "../report/types.ts";
 import { strandLabel } from "./Dna.tsx";
+import { Glyph } from "./Glyph.tsx";
 
 const cls = (s: Strand, suite: "weak" | "improved"): OutcomeClass => OUTCOME_CLASS[s[suite].outcome];
 
@@ -67,13 +68,21 @@ export function Lens({ ev, wb, sel, dispatch, strands }: { ev: EvidenceView; wb:
   const byKey = useMemo(() => new Map([...wb.strands, ...wb.challenges].map((s) => [s.key, s])), [wb]);
 
   // keep the selected change in view (instant: no motion)
+  // Only after the user changes the selection, and only when the changed line is off screen (never on first paint).
+  const firstPaint = useRef(true);
   useEffect(() => {
-    document.querySelector<HTMLElement>(".code .ln.selected")?.scrollIntoView({ block: "center", inline: "nearest" });
+    if (firstPaint.current) { firstPaint.current = false; return; }
+    document.querySelector<HTMLElement>(".code .ln.selected")?.scrollIntoView({ block: "nearest", inline: "nearest" });
   }, [cur?.key, text, showMutated]);
 
+  const marksPerLine = (n: number) => (showMutated ? 0 : [...byKey.values()].filter((s) => s.mutant && s.mutant.file === file && (sel.requirement === "all" || s.requirement === sel.requirement) && n >= s.mutant.location.start_line && n <= s.mutant.location.end_line).length);
+  const maxMarks = lines.reduce((m, _l, i) => Math.max(m, marksPerLine(i + 1)), 0);
+  const markW = sel.suite === "both" ? 28 : 26;
   const diff: Diff | null = cur?.mutant?.diff ?? cur?.challenge?.diff ?? null;
   const diffLines = new Set<number>(diff && cur ? Array.from({ length: Math.max(diff.original_lines.length, diff.mutated_lines.length) }, (_, i) => diff.first_line + i) : []);
-  const changed = showMutated && diff ? diff.original_lines.map((o, i) => ({ line: diff.first_line + i, r: changedRange(o, diff.mutated_lines[i] ?? "") })) : [];
+  // When the mutation only deleted characters the changed range on the mutated side is empty, so mark the character before the deletion.
+  const widen = (r: { start: number; endOriginal: number; endMutated: number }) => ({ ...r, start: r.endMutated === r.start && r.start > 0 ? r.start - 1 : r.start });
+  const changed = showMutated && diff ? diff.original_lines.map((o, i) => ({ line: diff.first_line + i, r: widen(changedRange(o, diff.mutated_lines[i] ?? "")) })) : [];
 
   const underline = (key: string): string => {
     const s = byKey.get(key);
@@ -81,9 +90,9 @@ export function Lens({ ev, wb, sel, dispatch, strands }: { ev: EvidenceView; wb:
     return sel.suite === "both" ? "both" : cls(s, sel.suite);
   };
   const laneClass = (key: string): string => `lane lane-${underline(key)}`;
-  const mark = (s: Strand): string => sel.suite === "both"
-    ? `W${CLASS_MARK[cls(s, "weak")]} I${CLASS_MARK[cls(s, "improved")]}`
-    : `${CLASS_MARK[cls(s, sel.suite)]}`;
+  const mark = (s: Strand) => sel.suite === "both"
+    ? <><Glyph cls={cls(s, "weak")} /><Glyph cls={cls(s, "improved")} /></>
+    : <Glyph cls={cls(s, sel.suite)} />;
   const markLabel = (s: Strand): string => sel.suite === "both"
     ? `weak ${s.weak.outcome}, improved ${s.improved.outcome}` : `${sel.suite} ${s[sel.suite].outcome}`;
 
@@ -91,8 +100,9 @@ export function Lens({ ev, wb, sel, dispatch, strands }: { ev: EvidenceView; wb:
     let node: ReactNode = seg.text;
     const sorted = [...seg.spans].sort((a, b) => a.lane - b.lane);
     for (const sp of sorted) {
-      if (sp.lane === 0) node = <span className={`u-${underline(sp.key)}`} key={`${i}-${sp.lane}`}>{node}</span>;
-      else node = <span className={laneClass(sp.key)} key={`${i}-${sp.lane}`} style={{ paddingBottom: sp.lane * 4 }}>{node}</span>;
+      const on = sp.key === sel.strandKey ? " is-sel" : "";
+      if (sp.lane === 0) node = <span className={`u-${underline(sp.key)}${on}`} key={`${i}-${sp.lane}`}>{node}</span>;
+      else node = <span className={`${laneClass(sp.key)}${on}`} key={`${i}-${sp.lane}`} style={{ paddingBottom: sp.lane * 4 }}>{node}</span>;
     }
     return <span key={i}>{node}</span>;
   };
@@ -100,22 +110,41 @@ export function Lens({ ev, wb, sel, dispatch, strands }: { ev: EvidenceView; wb:
   const step = (dir: 1 | -1) => dispatch({ type: "select", key: stepKey(strands, sel.strandKey, dir), file: undefined });
   const ghost = () => dispatch({ type: "select", key: nextGhostKey(strands, sel.strandKey, sel.suite) });
 
+  const lead = (l: string) => { const m = /^[ \t]*/.exec(l); return m ? m[0].length : 0; };
+  
+  const dedent = Math.min(...[...(diff?.original_lines ?? []), ...(diff?.mutated_lines ?? [])].filter((l) => l.trim()).map(lead), 1e9);
+  const cut = (ls: string[]) => ls.map((l) => l.slice(Number.isFinite(dedent) && dedent < 1e9 ? dedent : 0)).join("\n");
+  const orig = cut(diff?.original_lines ?? []);
+  const mutd = cut(diff?.mutated_lines ?? []);
+  const cfChange = diff && cur && diff.original_lines.length ? changedRange(orig, mutd) : null;
+  const hi = (t: string, start: number, end: number, cls: string) => cfChange ? <>{t.slice(0, start)}<mark className={cls}>{t.slice(start, end)}</mark>{t.slice(end)}</> : t;
+  const chip = (label: string, r: Strand["weak"]) => (
+    <span className="chip"><span className="who">{label}</span><Glyph cls={OUTCOME_CLASS[r.outcome]} /><span className="mono code-name">{r.outcome}</span></span>
+  );
+
   return (
-    <div>
-      <h2 id="lens-h">Ghost Lens{file ? `: ${file}` : ""}</h2>
-      <div className="lens-toolbar" role="toolbar" aria-label="Lens controls">
-        <button type="button" onClick={() => step(-1)}>Previous mutant</button>
-        <button type="button" onClick={() => step(1)}>Next mutant</button>
-        <button type="button" onClick={ghost} disabled={nextGhostKey(strands, sel.strandKey, sel.suite) === null}>Next ghost</button>
-        <button type="button" aria-pressed={sel.lens} onClick={() => dispatch({ type: "lens" })}>Lens {sel.lens ? "on" : "off"}</button>
-        <fieldset className="seg"><legend>Source version</legend>
-          {(["original", "mutated"] as const).map((v) => (
-            <label key={v}><input type="radio" name="view" value={v} checked={sel.view === v} disabled={v === "mutated" && !canMutate}
-              onChange={() => dispatch({ type: "view", view: v })} />{v === "original" ? "Original" : "Mutated"}</label>
-          ))}
-        </fieldset>
+    <div className="lens">
+      <div className="panel-head">
+        <h2 id="lens-h">Ghost Lens{file ? <>: <span className="mono file-name">{file}</span></> : ""}</h2>
+        <div className="lens-toolbar" role="toolbar" aria-label="Lens controls">
+          <button type="button" onClick={() => step(-1)}>Previous mutant</button>
+          <button type="button" onClick={() => step(1)}>Next mutant</button>
+          <button type="button" onClick={ghost} disabled={nextGhostKey(strands, sel.strandKey, sel.suite) === null}>Next ghost</button>
+          <button type="button" aria-pressed={sel.lens} onClick={() => dispatch({ type: "lens" })}>Lens {sel.lens ? "on" : "off"}</button>
+          <fieldset className="seg"><legend>Source version</legend>
+            {(["original", "mutated"] as const).map((v) => (
+              <label key={v}><input type="radio" name="view" value={v} checked={sel.view === v} disabled={v === "mutated" && !canMutate}
+                onChange={() => dispatch({ type: "view", view: v })} />{v === "original" ? "Original" : "Mutated"}</label>
+            ))}
+          </fieldset>
+        </div>
       </div>
-      {cur && <p className="muted" id="lens-status">Selected: {strandLabel(cur)}. Weak {describeResult(cur.weak)}; improved {describeResult(cur.improved)}.</p>}
+      {cur && (
+        <div className="sel-bar" id="lens-status">
+          <p className="sel-line"><span className="muted">Selected: </span>{strandLabel(cur)}.</p>
+          <p className="sel-out">{chip("Weak", cur.weak)}{chip("Improved", cur.improved)}<span className="sr-only">Weak {describeResult(cur.weak)}; improved {describeResult(cur.improved)}.</span></p>
+        </div>
+      )}
       {sel.view === "mutated" && !canMutate && (
         <p className="notice" role="note">
           The whole mutated file is not shown. {ctx.status !== "verified" ? "Fixture context is unavailable." : !checked ? "Checking the recorded digest." : "Rebuilding it from the recorded diff did not reproduce the recorded mutant_source_sha256."}{" "}
@@ -123,7 +152,8 @@ export function Lens({ ev, wb, sel, dispatch, strands }: { ev: EvidenceView; wb:
         </p>
       )}
       {ctx.status === "verified" && file && text != null ? (
-        <div className="code" role="region" aria-labelledby="lens-h" tabIndex={0} aria-label={`Source of ${file}, ${showMutated ? "mutated" : "original"}`}>
+        <div className="code" role="region" aria-labelledby="lens-h" tabIndex={0} aria-label={`Source of ${file}, ${showMutated ? "mutated" : "original"}`}
+          style={{ ["--markw" as string]: `${Math.max(maxMarks, 0) * markW + (maxMarks ? 8 : 0)}px` }}>
           {lines.map((l, idx) => {
             const n = idx + 1;
             const here = [...byKey.values()].filter((s) => s.mutant && s.mutant.file === file && s.requirement && (sel.requirement === "all" || s.requirement === sel.requirement) && !showMutated && n >= s.mutant.location.start_line && n <= s.mutant.location.end_line);
@@ -132,6 +162,7 @@ export function Lens({ ev, wb, sel, dispatch, strands }: { ev: EvidenceView; wb:
             const segs: Segment[] = showMutated
               ? ch ? [{ text: l.slice(0, ch.r.start), spans: [] }, { text: l.slice(ch.r.start, ch.r.endMutated), spans: [] }, { text: l.slice(ch.r.endMutated), spans: [] }] : [{ text: l, spans: [] }]
               : segmentLine(l, n, spans);
+            const k = lead(l);
             return (
               <div key={n} className={`ln${selectedLine ? " selected" : ""}`} data-line={n}>
                 <span className="num">{n}</span>
@@ -142,7 +173,7 @@ export function Lens({ ev, wb, sel, dispatch, strands }: { ev: EvidenceView; wb:
                       onClick={() => dispatch({ type: "select", key: s.key })}>{mark(s)}</button>
                   ))}
                 </span>
-                <span className={`txt${showMutated ? " crossfade" : ""}`}>
+                <span className={`txt${showMutated ? " crossfade" : ""}`} style={{ ["--k" as string]: k }}>
                   {showMutated && ch ? <>{segs[0].text}<span className="changed">{segs[1].text}</span>{segs[2].text}</> : segs.map(renderSeg)}
                   {overflow.get(n) ? <span className="overflow"> +{overflow.get(n)} more</span> : null}
                 </span>
@@ -158,16 +189,18 @@ export function Lens({ ev, wb, sel, dispatch, strands }: { ev: EvidenceView; wb:
         </div>
       )}
       {cur && diff && (
-        <section className="card" aria-label="Counterfactual card">
+        <section className="cf" aria-label="Counterfactual card">
           <h3>Counterfactual: {cur.kind === "challenge" ? `predeclared controlled challenge ${cur.id}` : `mutant ${cur.id.slice(0, 15)}`}</h3>
           <p className="muted">
-            {cur.mutant ? `${cur.mutant.family}: ${cur.mutant.original_norm}  becomes  ${cur.mutant.replacement_norm}` : cur.challenge?.description}.
+            {cur.mutant ? <>{cur.mutant.family}: <code>{cur.mutant.original_norm}</code> becomes <code>{cur.mutant.replacement_norm}</code></> : cur.challenge?.description}.
             {" "}Starting at line {diff.first_line}.
           </p>
-          <p>Original lines</p><pre className="orig">{diff.original_lines.join("\n")}</pre>
-          <p>Modified lines</p><pre className="mut">{diff.mutated_lines.join("\n")}</pre>
-          <p>Outcomes: weak {describeResult(cur.weak)} ({CLASS_LABEL[cls(cur, "weak")]}); improved {describeResult(cur.improved)} ({CLASS_LABEL[cls(cur, "improved")]}).</p>
-          {cur.kind === "mutant" && <p className="muted">Requirement association is declared in the manifest. It is not evidence that the tests specifically cover this requirement.</p>}
+          <div className="cf-pair">
+            <div><p className="cf-label">Original lines</p><pre className="orig"><span className="sign" aria-hidden="true">-</span>{hi(orig, cfChange?.start ?? 0, cfChange?.endOriginal ?? 0, "was")}</pre></div>
+            <div><p className="cf-label">Modified lines</p><pre className="mut"><span className="sign" aria-hidden="true">+</span>{hi(mutd, widen(cfChange ?? { start: 0, endOriginal: 0, endMutated: 0 }).start, cfChange?.endMutated ?? 0, "now")}</pre></div>
+          </div>
+          <p className="cf-out">Outcomes: weak {describeResult(cur.weak)} ({CLASS_LABEL[cls(cur, "weak")]}); improved {describeResult(cur.improved)} ({CLASS_LABEL[cls(cur, "improved")]}).</p>
+          {cur.kind === "mutant" && <p className="muted small">Requirement association is declared in the manifest. It is not evidence that the tests specifically cover this requirement.</p>}
         </section>
       )}
     </div>

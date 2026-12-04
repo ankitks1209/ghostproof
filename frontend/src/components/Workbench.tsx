@@ -99,16 +99,18 @@ export function Workbench(props: { ev: EvidenceView; mode: LayoutMode; top: Omit
   const inspector = <div className="panel region" id="region-inspector" tabIndex={0} role="region" aria-label="Parallel Realities inspector"><Realities report={ev.report} wb={wb} sel={sel} /></div>;
 
   const flowPane = (vertical: boolean) => (
-    <>
-      <FlowGraph strands={visible} sel={sel} dispatch={dispatch} vertical={vertical} title="Evidence Flow: same mutant, two suites" />
-      <TransitionMatrixTable strands={visible} />
-      {wb.challenges.length > 0 && (
-        <>
-          <h2>Predeclared controlled challenge (not part of the generated totals)</h2>
-          <FlowGraph strands={wb.challenges.filter((c) => sel.requirement === "all" || c.requirement === sel.requirement)} sel={sel} dispatch={dispatch} vertical={vertical} title="Predeclared controlled challenge" />
-        </>
-      )}
-    </>
+    <div className="flow-pane">
+      <div className="flow-main">
+        <FlowGraph strands={visible} sel={sel} dispatch={dispatch} vertical={vertical} title="Evidence Flow: same mutant, two suites" />
+        {wb.challenges.length > 0 && (
+          <div className="flow-cc">
+            <h2>Predeclared controlled challenge (not part of the generated totals)</h2>
+            <FlowGraph strands={wb.challenges.filter((c) => sel.requirement === "all" || c.requirement === sel.requirement)} sel={sel} dispatch={dispatch} vertical={vertical} title="Predeclared controlled challenge" />
+          </div>
+        )}
+      </div>
+      <div className="flow-side"><TransitionMatrixTable strands={visible} /></div>
+    </div>
   );
   const tablesPane = (
     <>
@@ -140,7 +142,7 @@ export function Workbench(props: { ev: EvidenceView; mode: LayoutMode; top: Omit
       <GlyphDefs />
       <a className="skip" href="#region-lens">Skip to the source viewer</a>
       {top}
-      <div>
+      <div className="stage">
         {hero}
         <Dna wb={wb} sel={sel} dispatch={dispatch} />
         {ev.origin === "live" && <p className="notice" role="note">This is a live run. It replaced the recorded report only because you opened it. The recorded report is still available in the Report selector.</p>}

@@ -1,7 +1,7 @@
 {
- "initial": "Selected: PAY-001, mutant m1-5a4d4e9ccb75, 500 <= error.status < 600 replaced by 500 < error.status < 600. Weak SURVIVED; improved KILLED.",
- "afterN": "Selected: PAY-001, mutant m1-dd1cf6c883f4, 500 <= error.status < 600 replaced by 500 <= error.status <= 600. Weak SURVIVED; improved KILLED.",
- "afterG": "Selected: PAY-003, mutant m1-6e52a4bb27ff, attempt >= self.max_attempts replaced by attempt > self.max_attempts. Weak SURVIVED; improved KILLED.",
+ "initial": "Selected: PAY-001, mutant m1-5a4d4e9ccb75, 500 <= error.status < 600 replaced by 500 < error.status < 600.WeakSURVIVEDImprovedKILLEDWeak SURVIVED; improved KILLED.",
+ "afterN": "Selected: PAY-001, mutant m1-dd1cf6c883f4, 500 <= error.status < 600 replaced by 500 <= error.status <= 600.WeakSURVIVEDImprovedKILLEDWeak SURVIVED; improved KILLED.",
+ "afterG": "Selected: PAY-003, mutant m1-6e52a4bb27ff, attempt >= self.max_attempts replaced by attempt > self.max_attempts.WeakSURVIVEDImprovedKILLEDWeak SURVIVED; improved KILLED.",
  "suiteWeak": "weak",
  "suiteImproved": "improved",
  "suiteBoth": "both",
@@ -26,17 +26,17 @@
  "focusRestoredTo": "dialog",
  "singleKeysDisabled": true,
  "dnaClick": {
-  "lens": "Selected: PAY-003, mutant m1-e10d4cadc200, attempt >= self.max_attempts replaced by not attempt >= self.max_attempts. Weak KILLED; improved KILLED.",
+  "lens": "Selected: PAY-003, mutant m1-e10d4cadc200, attempt >= self.max_attempts replaced by not attempt >= self.max_attempts.WeakKILLEDImprovedKILLEDWeak KILLED; improved KILLED.",
   "realities": "PAY-003, mutant m1-e10d4cadc200",
   "flowSelected": 2
  },
  "firstTabStops": [
-  "W● I●",
-  "W○ I●",
+  "PAY-003, mutant m1-e10d4cadc",
+  "PAY-003, mutant m1-6e52a4bb2",
   "Parallel RealitiesPAY-003, m",
-  "Evidence Flow",
-  "Provenance",
-  "Tables"
+  "Measured phase results, weak",
+  "Measured phase results, impr",
+  "Weak suite: original code ba"
  ],
  "focusRing": [
   "rgb(224, 164, 88)",
