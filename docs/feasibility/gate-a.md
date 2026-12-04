@@ -9,6 +9,7 @@ Rules:
 - Only a human runs this procedure and only a human marks Gate A passed, after independently verifying the hosted execution. Agents must not mark it passed and must not fill in results.
 - Results are measurements of one deployment on one day, not benchmarks.
 - Local results (`docs/feasibility/gate-a-local.json`) are not hosted evidence. See section 6.
+- Hosted evidence is tied to the git revision that was deployed when it was taken. Record that revision with every reading. Readings taken on a revision without the cgroup instrumentation stay valid for that revision only and are not re-labelled. A reading from the instrumented revision is a new measurement and does not replace earlier ones.
 - Facts about the free plans, the account steps and the env vars are in `deploy/README.md` and `deploy/cloudflare-pages.md`. They are not repeated here.
 
 ## STOP rule (Requirement 19.8)
@@ -102,13 +103,26 @@ Each probe response has `elapsed_s` and a `memory` object. The three fields mean
 |---|---|---|
 | `own_process_rss_bytes` / `own_process_peak_rss_bytes` | Current RSS and lifetime peak RSS (`RUSAGE_SELF`) of the uvicorn server process only. | Excludes the pytest subprocess. |
 | `child_maxrss_cumulative_bytes` | `RUSAGE_CHILDREN` `ru_maxrss`: the largest RSS of any single reaped descendant since the server started. | Not per call, because it is cumulative since server start and only ever grows. Not an aggregate: it is neither a sum nor a simultaneous peak of server plus subprocess. |
-| `aggregate_peak_memory_measured` | Always `false`. | The probe does not measure aggregate memory. |
+| `aggregate_peak_memory_measured` | Always `false` (legacy field, unchanged). | Refers to exact aggregate RSS, which the probe does not measure. |
+| `cgroup` | Added object with cgroup v2 evidence: `current` (instantaneous), `lifetime_peak` (`memory.peak`), `sampled` (polled maximum), `limit`, `events`, containment of server and subprocess, and an `a8` block. | See the cgroup evidence below. |
 
-So the aggregate figure must come from the Render dashboard:
+The aggregate figure comes from one of two sources (Requirement 19.5). Record which one you used.
+
+**Source 1: cgroup v2 evidence in the probe response (no dashboard needed).**
+
+1. Run the three probes (steps 3 to 5). Read `memory.cgroup` in the response of a probe that did not hit the 409 (for example `/probe/pass`, then `/probe/timeout`).
+2. Required for A8: `memory.cgroup.status` is `ok`, and `a8.evidence_sufficient` is `true`. That means the server and the subprocess are both verified to be in the measured cgroup, `lifetime_peak.bytes` is readable, `events.value.oom_kill` is 0 and the lifetime peak is below 450,000,000 bytes.
+3. Interpretation: `lifetime_peak` is the high-water mark of the whole cgroup (server, all subprocesses, page cache) since the cgroup was created. It is a conservative upper bound for the cgroup lifetime, never an exact per-request value, and never reset by the probe. `sampled.max_current_bytes` is a lower bound from polling and is supporting information only. `current` is one instantaneous reading.
+4. If `status` is not `ok` (for example `unsupported` for cgroup v1, `missing`, `inaccessible`, `malformed`, `not_linux`), or `evidence_sufficient` is `false`, read `a8.reasons_insufficient`. The cgroup source is then not measured: do not mark A8 PASS from it. Use Source 2, or record NOT MEASURED. Do not loosen the 450 MB limit.
+5. Record the whole `memory.cgroup` object (it contains no host paths), the date, and the git revision deployed. `memory.peak` needs Linux kernel 5.19 or later.
+
+**Source 2: Render dashboard.**
 
 1. Run the three probes (steps 3 to 5) in sequence, then open the service **Metrics** page in the Render dashboard and set the time range to cover the runs.
 2. Read the memory graph peak. Record the value, the time range selected, the graph resolution (sampling interval, as the dashboard shows it), and a screenshot path. State that it is a dashboard reading, that it is sampled and can miss a short spike, and that it is a single-deployment measurement.
 3. Compare with the provisional 450 MB limit. The Render Free plan is documented as 512 MB (see `deploy/README.md`). Verify the plan size on the dashboard on the day. This row passes if the dashboard peak stays below 450 MB.
+
+A8 passes if either source meets its condition. If the sources disagree, record both and let the human decide.
 
 Also record `elapsed_s` for each probe (from the responses) and the peak `child_maxrss_cumulative_bytes` as a supporting value, labelled as such.
 
@@ -207,7 +221,7 @@ For both dashboards, capture a screenshot or a dated note and record its path:
 | A5 | Failing subprocess | `/probe/fail` has `outcome` `fail`, `as_expected` true (step 4). |
 | A6 | Timeout enforcement | `/probe/timeout` has `outcome` `timeout`, a `sigterm` or `sigkill` termination, `child_reaped` and `process_group_gone` true, `elapsed_s` under 10, and the 409 check passed (step 5). |
 | A7 | Temp-dir create and cleanup | `temp_dir_removed` is true on all three probes (step 6). |
-| A8 | Peak memory and elapsed time | Memory and elapsed values are recorded, and the Render dashboard peak is below 450 MB (step 7). |
+| A8 | Peak memory and elapsed time | Memory and elapsed values are recorded, and either the verified cgroup lifetime peak is below 450,000,000 bytes with `a8.evidence_sufficient` true, or the Render dashboard peak is below 450 MB (step 7). |
 | A9 | CORS | Allowed origin gets the header and a 200 preflight, disallowed origin gets no header and a 400 preflight, and the browser console has no CORS errors (steps 8 and 10). |
 | A10 | Zero-cost eligibility | Both dashboards show Free, no payment method, and no paid add-on (step 11). |
 
@@ -215,7 +229,7 @@ Gate A passes only if all ten rows are PASS and the human has independently chec
 
 ## 6. Reproduce the local check (not hosted evidence)
 
-The local run starts the same probe on `127.0.0.1` on a free port chosen at run time, and checks all probe outcomes, 409, the CORS headers for a listed and an unlisted origin, the allowed-origin preflight and temp-dir cleanup. It writes `docs/feasibility/gate-a-local.json`, which is labelled as a local result. It does not prove anything about Render or Cloudflare, and its values must not be copied into the hosted results table.
+The local run starts the same probe (on macOS the cgroup object reports `not_linux`, so local runs never produce cgroup evidence) on `127.0.0.1` on a free port chosen at run time, and checks all probe outcomes, 409, the CORS headers for a listed and an unlisted origin, the allowed-origin preflight and temp-dir cleanup. It writes `docs/feasibility/gate-a-local.json`, which is labelled as a local result. It does not prove anything about Render or Cloudflare, and its values must not be copied into the hosted results table.
 
 The local frontend check (`frontend/scripts/gate-a-local.sh`, run the same way with `source scripts/env.sh`) builds the probe page, serves it with `vite preview` and starts the probe, both on free ports chosen at run time. It writes `docs/feasibility/gate-a-frontend-local.txt`, which also records the disallowed-origin preflight (400). It uses no real browser, so it does not prove browser CORS behaviour. It is also not hosted evidence.
 

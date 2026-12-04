@@ -30,6 +30,8 @@ from typing import Any
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 
+from probe import cgroup_memory
+
 # --- Fixed probe constants (never request-controlled) -----------------------
 PROBE_TIMEOUT_S = 5.0
 SLEEP_TEST_S = 60
@@ -101,7 +103,7 @@ def _own_rss_bytes() -> tuple[int | None, str]:
     return None, "unavailable"
 
 
-def _memory_evidence() -> dict[str, Any]:
+def _memory_evidence(cgroup_run: dict[str, Any] | None = None) -> dict[str, Any]:
     own_rss, own_src = _own_rss_bytes()
     self_peak = _maxrss_bytes(resource.getrusage(resource.RUSAGE_SELF).ru_maxrss)
     child_max = _maxrss_bytes(resource.getrusage(resource.RUSAGE_CHILDREN).ru_maxrss)
@@ -121,6 +123,7 @@ def _memory_evidence() -> dict[str, Any]:
             "Aggregate peak memory (server plus subprocesses) is not measured here; "
             "read it from the host dashboard/metrics."
         ),
+        "cgroup": cgroup_memory.cgroup_evidence(cgroup_run),
     }
 
 
@@ -193,12 +196,25 @@ def _remove_tree(path: str) -> None:
         shutil.rmtree(path, ignore_errors=True)
 
 
+def _start_sampler(pid: int) -> "cgroup_memory.RunSampler | None":
+    """Observation-only cgroup sampler for the child. Never affects the probe."""
+    try:
+        if not sys.platform.startswith("linux"):
+            return None
+        sampler = cgroup_memory.RunSampler(cgroup_memory.CgroupV2.locate(), pid)
+        sampler.start()
+        return sampler
+    except Exception:  # noqa: BLE001 - evidence only, never fail the probe
+        return None
+
+
 def _run_probe(kind: str) -> dict[str, Any]:
     tmp = tempfile.mkdtemp(prefix="gp-probe-")
     started = time.monotonic()
     proc: subprocess.Popen[bytes] | None = None
     out_t: _Capture | None = None
     err_t: _Capture | None = None
+    sampler: cgroup_memory.RunSampler | None = None
     result: dict[str, Any] = {}
     try:
         work = Path(tmp) / "work"
@@ -237,6 +253,7 @@ def _run_probe(kind: str) -> dict[str, Any]:
         out_t, err_t = _Capture(proc.stdout), _Capture(proc.stderr)
         out_t.start()
         err_t.start()
+        sampler = _start_sampler(proc.pid)
 
         timed_out = False
         termination = "not_needed"
@@ -309,6 +326,8 @@ def _run_probe(kind: str) -> dict[str, Any]:
                     stream.close()
                 except OSError:
                     pass
+        if sampler is not None:
+            result["_cgroup_run"] = sampler.stop()
         _remove_tree(tmp)
         removed = not os.path.exists(tmp)
         elapsed = round(time.monotonic() - started, 3)
@@ -323,7 +342,7 @@ def _execute(kind: str) -> dict[str, Any]:
     try:
         result = _run_probe(kind)
         # Memory evidence is taken after the child has been reaped.
-        result["memory"] = _memory_evidence()
+        result["memory"] = _memory_evidence(result.pop("_cgroup_run", None))
         result["python_version"] = platform.python_version()
         result["constants"] = PROBE_CONSTANTS
         return result
