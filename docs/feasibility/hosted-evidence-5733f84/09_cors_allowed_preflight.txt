@@ -1,0 +1,22 @@
+# 09_cors_allowed_preflight
+Collected (UTC, client clock): 2026-12-04T10:33:07Z
+Method: automated, curl from the agent workstation (not human-observed)
+Request: OPTIONS https://ghostproof-backend-rhmi.onrender.com/probe/pass  Origin: https://ghostproof.pages.dev  Access-Control-Request-Method: POST
+Client-measured total time: 1.204673 s
+Sanitization: provider routing headers (cf-ray, rndr-id, alt-svc, cache status) removed. Body unmodified.
+
+## Response headers
+HTTP/2 200 
+date: Fri, 04 Dec 2026 10:33:08 GMT
+content-type: text/plain; charset=utf-8
+access-control-allow-headers: Accept, Accept-Language, Content-Language, Content-Type
+access-control-allow-methods: GET, POST, OPTIONS
+access-control-allow-origin: https://ghostproof.pages.dev
+access-control-max-age: 600
+server: cloudflare
+vary: Origin, Access-Control-Request-Method, Access-Control-Request-Headers, Access-Control-Request-Private-Network
+vary: Accept-Encoding
+x-render-origin-server: uvicorn
+
+## Body
+OK

@@ -1,0 +1,19 @@
+# 12_frontend
+Collected (UTC, client clock): 2026-12-04T10:33:11Z
+Method: automated, curl from the agent workstation (not human-observed)
+Request: HEAD https://ghostproof.pages.dev/
+Client-measured total time: 0.186671 s
+Sanitization: provider routing headers (cf-ray, rndr-id, alt-svc, cache status) removed. Body unmodified.
+
+## Response headers
+HTTP/2 200 
+date: Fri, 04 Dec 2026 10:33:11 GMT
+content-type: text/html; charset=utf-8
+access-control-allow-origin: *
+cache-control: public, max-age=0, must-revalidate
+referrer-policy: strict-origin-when-cross-origin
+x-content-type-options: nosniff
+server: cloudflare
+
+## Body
+

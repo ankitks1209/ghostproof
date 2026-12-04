@@ -1,0 +1,18 @@
+# 07_health_after
+Collected (UTC, client clock): 2026-12-04T10:33:06Z
+Method: automated, curl from the agent workstation (not human-observed)
+Request: GET https://ghostproof-backend-rhmi.onrender.com/health (after the concurrency test)
+Client-measured total time: 0.394939 s
+Sanitization: provider routing headers (cf-ray, rndr-id, alt-svc, cache status) removed. Body unmodified.
+
+## Response headers
+HTTP/2 200 
+date: Fri, 04 Dec 2026 10:33:07 GMT
+content-type: application/json
+server: cloudflare
+vary: Origin
+vary: Accept-Encoding
+x-render-origin-server: uvicorn
+
+## Body
+{"status":"ok","busy":false}

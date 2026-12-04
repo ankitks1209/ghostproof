@@ -1,0 +1,18 @@
+# 02_info
+Collected (UTC, client clock): 2026-12-04T10:32:45Z
+Method: automated, curl from the agent workstation (not human-observed)
+Request: GET https://ghostproof-backend-rhmi.onrender.com/probe/info
+Client-measured total time: 0.421772 s
+Sanitization: provider routing headers (cf-ray, rndr-id, alt-svc, cache status) removed. Body unmodified.
+
+## Response headers
+HTTP/2 200 
+date: Fri, 04 Dec 2026 10:32:46 GMT
+content-type: application/json
+server: cloudflare
+vary: Origin
+vary: Accept-Encoding
+x-render-origin-server: uvicorn
+
+## Body
+{"python_version":"3.12.16","platform":"Linux-6.8.0-1057-aws-x86_64-with-glibc2.36","sys_platform":"linux","constants":{"probe_timeout_s":5.0,"sleep_test_s":60,"sigterm_grace_s":2.0,"reap_wait_s":5.0,"output_cap_bytes_per_stream":8192,"max_concurrent_executions":1,"queue":false},"probes":["fail","pass","timeout"],"memory":{"own_process_rss_bytes":52113408,"own_process_rss_source":"/proc/self/status VmRSS","own_process_peak_rss_bytes":52207616,"own_process_peak_rss_note":"RUSAGE_SELF ru_maxrss: lifetime peak of this server process.","child_maxrss_cumulative_bytes":52207616,"child_maxrss_note":"RUSAGE_CHILDREN ru_maxrss: cumulative maximum RSS over all reaped descendants of this server process since it started. It is NOT per-call and NOT an aggregate (summed or simultaneous) peak.","aggregate_peak_memory_measured":false,"aggregate_peak_memory_note":"Aggregate peak memory (server plus subprocesses) is not measured here; read it from the host dashboard/metrics.","cgroup":{"status":"ok","version":"v2","cgroup_id":"8a5edab28263","cgroup_id_note":"First 12 hex of SHA-256 of the cgroup path. The path itself is not exposed.","at_namespace_root":true,"server_containment":{"status":"ok","proc_cgroup_matches":true,"listed_in_cgroup_procs":true,"contained":true},"child_containment":{"status":"not_applicable","contained":false},"current":{"status":"ok","bytes":60121088,"kind":"instantaneous","note":"memory.current read once after the subprocess was reaped. Instantaneous."},"lifetime_peak":{"status":"ok","bytes":85872640,"kind":"cgroup_lifetime_peak","per_request":false,"note":"memory.peak is the lifetime high-water mark of the whole cgroup (server, all subprocesses and page cache) since the cgroup was created. It is not per request and not a per-process value. Kernel counters are never reset by this probe."},"limit":{"status":"ok","bytes":536870912,"unlimited":false},"events":{"status":"ok","value":{"low":0,"high":0,"max":0,"oom":0,"oom_kill":0,"oom_group_kill":0}},"sampled":{"status":"not_applicable","note":"Maximum memory.current seen by polling while one subprocess ran. It is a lower bound on the true peak and can miss short spikes."},"counters_reset":false,"a8":{"limit_bytes":450000000,"limit_note":"450 MB = 450,000,000 bytes (decimal).","lifetime_peak_below_limit":true,"evidence_sufficient":false,"reasons_insufficient":["subprocess containment not checked (only a probe POST runs one)"],"note":"Evidence is sufficient only when the cgroup is verified to contain the server and the probe subprocess, memory.peak and memory.events are readable, no OOM kill is recorded and the lifetime peak is below the limit. A human still decides row A8."}}},"cors_allowed_origins":["https://ghostproof.pages.dev"],"timestamp_utc":"2026-12-04T10:32:46.181499+00:00"}
