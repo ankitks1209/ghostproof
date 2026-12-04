@@ -473,11 +473,12 @@ Note: earlier work on the Frontend report model and accessible tables after task
 ### Phase 7 — Quality Assurance and Release
 
 - [ ] 18. Complete CI, documentation, Kiro artifacts, and QA
-  - [ ] 18.1 Add the GitHub Actions CI workflow
+  - [x] 18.1 Add the GitHub Actions CI workflow
     - Depends: 17.3.
     - Scope: `.github/workflows/ci.yml` on push: Python 3.12, install from the lock file, run the test suite, run `ghostproof run payment_retry --environment-label ci`, run `ghostproof compare` against `evidence/recorded/payment_retry.json` (the comparison runs even if the Recorded_Report contains `TIMEOUT`; such a report is outside the 11.7 claim), regenerate the Fixture_Snapshot and fail when the committed snapshot differs (staleness check, K1), fail and print the result and differing paths on `different` or `not comparable`, upload the produced Report as an artifact; a Frontend job running `npm ci`, the tests, and the build.
     - Done when: the workflow passes on a push to the human-created public repository.
     - Evidence: workflow run link recorded in `docs/verification-matrix.md`.
+    - First green run (commit `6235e78`, Linux, Python 3.12.x, Node 24): https://github.com/ankitks1209/ghostproof/actions/runs/47352129591. Both jobs passed, including the reference Run compared `identical` to the macOS-recorded report. The link is not yet in `docs/verification-matrix.md` (task 18.5).
     - _Requirements: 13.1–13.4, 13.6, 13.7_
 
   - [ ] 18.2 Write the README and project documentation
