@@ -383,17 +383,20 @@ All times are IST. These are proposed planning targets, not commitments.
 
 ### Phase 4 — Dedicated UI/UX Design Approval
 
-- [ ] 14. Checkpoint — UI/UX design approval [HUMAN]
+- [x] 14. Checkpoint — UI/UX design approval [HUMAN]
   - Stop for the human-led visual design. The product design "Counterfactual Workbench" (Night Bench theme) is frozen in outline in `docs/ui-design.md`. Visual tokens, typography, colors, animation, and detailed layouts are decided by the human here and recorded in `docs/ui-design.md`, including tool-measured contrast ratios.
   - Done when: the human approves the visual design for the Verification Lab, Evidence Inspector, and Experiment Report views, and `docs/ui-design.md` records the frozen design with tool-measured contrast values.
+  - Closed 2026-12-04: the human approved and froze the Counterfactual Workbench (Night Bench). `docs/ui-design.md` records it, with contrast measured by `wcag-contrast` and in a rendered Chrome check. `bone-2` had no value in the brief and is mapped to the secondary tone `#A8A196` (flagged for confirmation).
   - Stop: Frontend implementation (task 15) does not start before this approval. If approval misses cutoff C4, the human may approve the neutral fallback described in the schedule.
   - Ensure all tests pass, ask the user if questions arise.
 
 ### Phase 5 — Frontend Implementation
 
+Implemented as the Counterfactual Workbench (`frontend/src/components/`, `frontend/src/model/`). The Verification Lab, Evidence Inspector and Experiment Report views are regions of one workspace rather than three pages. The fixture list is a selector and fixture detail is the Repository Explorer. Optional component tests (15.7) are not done. The browser scripts in `frontend/scripts/browser-checks/` are the component-level evidence. The optional features (Ghost Replay, Evidence Chain, Detection Matrix, test-file differences) are not implemented.
+
 Note: earlier work on the Frontend report model and accessible tables after task 11.2 is approved in principle only. It requires the actual report contract, the measured Recorded_Report, and separate human authorization. No Frontend component is implemented before that.
 
-- [ ] 15. Implement the Frontend
+- [x] 15. Implement the Frontend
   - [x] 15.1 Implement Report contract types and the validator
     - Objective: never display an unvalidated or altered Report.
     - Depends: 14.
@@ -403,7 +406,7 @@ Note: earlier work on the Frontend report model and accessible tables after task
     - Authorized early by the human after Task 11.2 (before Task 14), limited to the data layer and unstyled accessible tables. Cross-language tests: `npm test`; bundled evidence check: `npm run verify:evidence`.
     - _Requirements: 17.10, 17.11_
 
-  - [ ] 15.2 Implement the API client and availability state machine
+  - [x] 15.2 Implement the API client and availability state machine
     - Objective: correct states whether the Backend is live, asleep, busy, or down.
     - Depends: 14.
     - Scope: `frontend/src/api/` client using `VITE_API_BASE_URL`; health request at load with backend-starting state up to 90 s, then backend-unavailable with retry; Run start sending only `{fixture_id}`; busy state on 409 with retry; polling every 2 s (within 1–5 s) while `running`, showing finished and planned counts; timeout state for "run deadline exceeded"; HTTP 4xx/5xx shows status and message; `LiveRegion` announcing loading, status, and error changes.
@@ -411,25 +414,25 @@ Note: earlier work on the Frontend report model and accessible tables after task
     - Evidence: unit test output for the reducer.
     - _Requirements: 17.2, 17.3, 17.13, 18.5–18.9, 18.11_
 
-  - [ ] 15.3 Implement the Verification Lab view
+  - [x] 15.3 Implement the Verification Lab view
     - Depends: 15.2.
     - Scope: consumes only verified fixture context (K1). `FixtureList`, `FixtureDetail` (requirements, Symbol_Associations, challenge description, Production_Code and both Scenarios' test sources), `RunController` start and progress.
     - Done when: a Visitor can pick the Fixture and start a Run with keyboard only.
     - _Requirements: 17.1, 17.2, 17.3, 17.12_
 
-  - [ ] 15.4 Implement the Experiment Report and Evidence Inspector views
+  - [x] 15.4 Implement the Experiment Report and Evidence Inspector views
     - Depends: 15.1.
     - Scope: `ReportView` per requirement and Scenario (Claim node IDs, Baseline_Outcome, Adequacy_Ratio or `N/A`, raw counts, exclusion reasons, Incomplete_Analysis marker); incomplete-result state naming each affected pair; `ScenarioComparison` with the 10.7 and 10.8 lists; `MutantDetail` with Mutant_ID, family, original versus mutated lines as a diff, requirements, per-Scenario Outcome and Phase_Results; `ControlledChallengePanel` labeled "predeclared controlled challenge"; `ProvenanceAndLimitations` with Release_Provenance, Comparable_Inputs, and the Limitations_Statement. Outcomes shown as text, not color alone.
     - Done when: the Recorded_Report renders every section.
     - _Requirements: 17.4–17.8, 17.12, 18.10_
 
-  - [ ] 15.5 Implement recorded evidence, the evidence-source badge, and download
+  - [x] 15.5 Implement recorded evidence, the evidence-source badge, and download
     - Depends: 15.3, 15.4.
     - Scope: consumes only verified Fixture_Snapshot context (K1). Bundle `frontend/src/recorded/payment_retry.json` statically and render it with no Backend request; `EvidenceSourceBadge` shows "Recorded evidence" with `finished_at`, environment label, and revision, or "Live run" with Run id and start time; a recorded Report is shown only if its Evidence_Source is `recorded` and is never shown as a new Run; `DownloadReportButton` downloads the exact Canonical_JSON bytes; wire views into `App`.
     - Done when: with the Backend unreachable, the Recorded_Report is fully viewable and downloadable.
     - _Requirements: 17.9, 18.1–18.4, 18.6, 18.7, 19.10_
 
-  - [ ] 15.6 Apply the approved visual design, accessibility, and responsive behavior
+  - [x] 15.6 Apply the approved visual design, accessibility, and responsive behavior
     - Depends: 15.5.
     - Scope: implement only what `docs/ui-design.md` approved; visible focus indicators; contrast at least 4.5:1 normal and 3:1 large text; keyboard operation of every control; responsive layout for narrow and wide screens.
     - Done when: a keyboard-only pass reaches every control, and the palette's measured contrast ratios are listed in `docs/ui-design.md`.
@@ -440,14 +443,14 @@ Note: earlier work on the Frontend report model and accessible tables after task
     - Depends: 15.6.
     - _Requirements: 17.10, 17.11, 17.13, 18.2–18.11_
 
-- [ ] 16. Checkpoint — Frontend complete
+- [x] 16. Checkpoint — Frontend complete
   - Ensure all tests pass, ask the user if questions arise.
   - Done when: `npm run build` and the Frontend tests pass and the build reads the Backend URL from build configuration.
 
 ### Phase 6 — Deployment Feasibility Gate B
 
 - [ ] 17. Execute Gate B and finalize limits
-  - [ ] 17.1 Write the Gate B procedure and measurement script
+  - [x] 17.1 Write the Gate B procedure and measurement script
     - Depends: 16.
     - Scope: `docs/feasibility/gate-b.md` with steps and a results table for every item in Requirements 19.5–19.7; `scripts/gate_b.py` that, against a given hosted base URL, checks health and release compatibility (version and schema major), starts the reference Run, sends a concurrent POST and expects 409, polls to completion while recording duration, downloads the Report, records its size, and runs `ghostproof compare` against a local CLI Report. Aggregate memory is taken from the Render metrics view plus process-level `getrusage` values, as documented in the procedure.
     - Done when: the script runs against a locally started Backend and produces a results file.

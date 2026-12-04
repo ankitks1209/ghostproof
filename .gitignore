@@ -13,3 +13,7 @@ __pycache__/
 *.key
 frontend/dist-unset/
 .kiro/specs/ghostproof-mvp/tasks.meta.json
+
+.hypothesis/
+frontend/dist-live/
+gate-b-hosted/

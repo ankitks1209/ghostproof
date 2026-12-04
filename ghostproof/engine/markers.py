@@ -32,6 +32,8 @@ def collect_claims(
     Returns (claims, diagnostics). Raises RunFailure for marker errors and collection failures."""
     ex = runner.execute(work_files, list(test_files), deadline_at=deadline_at, cfg=cfg, collect_only=True)
     run = ex.run
+    if ex.termination_failed:
+        raise RunFailure("termination_failed", "termination failed", {"scenario": scenario})
     if run.process == "timeout":
         raise RunFailure("collection_timeout", "collection timed out", {"scenario": scenario})
     if run.process == "run_budget":

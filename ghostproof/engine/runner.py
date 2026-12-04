@@ -16,7 +16,7 @@ import sys
 import tempfile
 import threading
 import time
-from collections.abc import Mapping
+from collections.abc import Callable, Mapping
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
@@ -70,6 +70,11 @@ def poll_unreaped() -> int:
     with _UNREAPED_LOCK:
         _UNREAPED[:] = [p for p in _UNREAPED if p.poll() is None]
         return len(_UNREAPED)
+
+
+# Optional observer called with the child's pid right after launch (the Backend uses it to verify that the child is in
+# the measured cgroup). It must not raise or block; exceptions are ignored.
+on_spawn: "Callable[[int], None] | None" = None
 
 
 class UnsupportedPlatform(RuntimeError):
@@ -272,6 +277,11 @@ def execute(
         readers = [_Capture(proc.stdout, cfg.output_cap_bytes), _Capture(proc.stderr, cfg.output_cap_bytes)]
         for r in readers:
             r.start()
+        if on_spawn is not None:
+            try:
+                on_spawn(proc.pid)
+            except Exception:  # noqa: BLE001 - observation only
+                pass
 
         killed = False
         reaped = True

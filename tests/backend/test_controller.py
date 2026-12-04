@@ -224,3 +224,59 @@ def test_active_run_is_never_evicted():
 def test_unknown_runs_return_none():
     c = quick()
     assert c.status("nope") is None and c.report("nope") is None
+
+
+# --- fail-closed admission and memory diagnostics -----------------------------------------------------------
+def test_slot_is_held_whenever_a_child_is_still_unreaped_even_after_a_plain_failure():
+    exited = threading.Event()
+    g = Gate(error=RunFailure("baseline_collection_error", "baseline collection error"))
+    g.release.set()
+    c = RunController(run_fn=g, poll_unreaped=lambda: 0 if exited.is_set() else 1, reaper_interval_s=0.05)
+    rid = c.start("payment_retry")
+    deadline = time.monotonic() + 5
+    while c.status(rid)["status"] == "running" and time.monotonic() < deadline:
+        time.sleep(0.01)
+    assert c.status(rid)["status"] == "failed"
+    with pytest.raises(Busy):
+        c.start("payment_retry")          # a child that could not be killed is still alive: stay closed
+    exited.set()
+    settle(c)                             # the reaper sees the exit and reopens admission
+    c.start("payment_retry")
+    settle(c)
+
+
+class FakeMemory:
+    def __init__(self):
+        self.began = 0
+
+    def begin(self):
+        self.began += 1
+
+    def snapshot(self):
+        return {"status": "ok", "lifetime_peak": {"bytes": 123}}
+
+
+def test_memory_evidence_goes_into_unhashed_run_metadata_only():
+    import copy
+    rep = copy.deepcopy(RECORDED)
+    mem = FakeMemory()
+    c = RunController(run_fn=lambda *a, **k: rep, memory=mem)
+    rid = c.start("payment_retry")
+    settle(c)
+    stored = rp.parse_report(c.report(rid))
+    assert mem.began == 1
+    assert stored["run_metadata"]["diagnostics"]["cgroup_memory"]["lifetime_peak"]["bytes"] == 123
+    assert stored["evidence_hash"] == RECORDED["evidence_hash"]        # the measured payload is unchanged
+    assert rp.compare_reports(stored, RECORDED) == ("identical", [])
+
+
+def test_memory_probe_failure_never_fails_the_run():
+    class Broken(FakeMemory):
+        def snapshot(self):
+            raise RuntimeError("boom")
+
+    c = RunController(run_fn=lambda *a, **k: RECORDED if False else __import__("copy").deepcopy(RECORDED), memory=Broken())
+    rid = c.start("payment_retry")
+    settle(c)
+    assert c.status(rid)["status"] == "completed"
+    assert rp.parse_report(c.report(rid))["run_metadata"]["diagnostics"]["cgroup_memory"] == {"status": "error"}

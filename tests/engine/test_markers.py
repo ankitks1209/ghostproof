@@ -97,3 +97,12 @@ def test_collection_timeout_and_budget(monkeypatch):
 def test_collection_runs_only_the_scenarios_declared_files():
     other = {"t/test_other.py": b"import pytest\n@pytest.mark.req('R-2')\ndef test_o(): pass\n"}
     assert claims("@pytest.mark.req('R-1')\ndef test_a(): pass\n", files=other) == {"R-1": (f"{F}::test_a",)}
+
+
+def test_termination_failure_during_collection_fails_the_run_closed(monkeypatch):
+    from ghostproof.engine.classify import RunOutput
+    from ghostproof.engine.runner import ExecutionRecord
+    monkeypatch.setattr(markers.runner, "execute", lambda *a, **k: ExecutionRecord(RunOutput("timeout"), termination_failed=True))
+    with pytest.raises(RunFailure) as e:
+        collect_claims("weak", {}, (F,), DECL)
+    assert e.value.error_code == "termination_failed"

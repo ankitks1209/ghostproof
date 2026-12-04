@@ -26,7 +26,8 @@ from pydantic import BaseModel, ConfigDict, Field
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from ghostproof.backend.controller import Busy, RunController
-from ghostproof.engine import config
+from ghostproof.backend.memory import MemoryEvidence
+from ghostproof.engine import config, runner
 from ghostproof.engine.registry import FixtureRegistry
 
 API = "/api/v1"
@@ -119,9 +120,11 @@ def create_app(
 ) -> FastAPI:
     registry = registry or FixtureRegistry()
     fixtures, _ = registry.load_all()   # server-side allowlist (14.2); re-verified at every Run start
-    controller = controller or RunController(
-        evaluated_source_revision=source_revision(),
-        environment_label=os.environ.get("GHOSTPROOF_ENVIRONMENT_LABEL", "hosted"))
+    if controller is None:
+        memory = MemoryEvidence()
+        runner.on_spawn = memory.on_spawn   # lets the Backend verify that each pytest child is in the measured cgroup
+        controller = RunController(evaluated_source_revision=source_revision(),
+                                   environment_label=os.environ.get("GHOSTPROOF_ENVIRONMENT_LABEL", "hosted"), memory=memory)
 
     @asynccontextmanager
     async def lifespan(_: FastAPI):
@@ -130,7 +133,7 @@ def create_app(
         yield
 
     app = FastAPI(title="GhostProof Backend", version=config.ENGINE_VERSION, lifespan=lifespan,
-                  docs_url=None, redoc_url=None, openapi_url=None)
+                  docs_url=None, redoc_url=None, openapi_url=None, redirect_slashes=False)
     app.add_middleware(CORSMiddleware, allow_origins=_allowed_origins() if origins is None else origins,
                        allow_methods=["GET", "POST", "OPTIONS"], allow_headers=[], allow_credentials=False,
                        expose_headers=["Content-Disposition"])

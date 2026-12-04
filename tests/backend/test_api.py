@@ -354,3 +354,21 @@ def test_full_real_run_completes_downloads_and_matches_the_recorded_report():
     verdict, paths = rp.compare_reports(live, RECORDED)
     assert (verdict, paths) == ("identical", [])      # hosted-path Report equals the Recorded_Report payload
     assert live["evidence_hash"] == RECORDED["evidence_hash"]
+
+
+def test_trailing_slash_variants_are_structured_404s_not_redirects():
+    tc, _ = client()
+    for path in (f"{API}/runs/", f"{API}/health/", f"{API}/fixtures/"):
+        r = tc.get(path, follow_redirects=False)
+        assert r.status_code in (404, 405) and "error_code" in r.json(), path
+
+
+def test_method_not_allowed_is_structured_on_every_known_path():
+    tc, _ = client()
+    cases = [("delete", f"{API}/health"), ("post", f"{API}/fixtures"), ("put", f"{API}/fixtures/payment_retry"),
+             ("get", f"{API}/runs"), ("post", f"{API}/runs/11111111-1111-4111-8111-111111111111"),
+             ("delete", f"{API}/runs/11111111-1111-4111-8111-111111111111/report")]
+    for method, path in cases:
+        r = getattr(tc, method)(path)
+        body = assert_error(r, 405, "method_not_allowed")
+        assert r.headers["allow"] == "GET, POST, OPTIONS" and set(body) == {"error_code", "message"}

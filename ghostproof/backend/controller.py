@@ -52,6 +52,7 @@ class RunController:
         max_retained: int = MAX_RETAINED_REPORTS,
         budget_bytes: int = RETENTION_BUDGET_BYTES,
         poll_unreaped: Callable[[], int] = runner.poll_unreaped,
+        memory: Any = None,
         reaper_interval_s: float = 2.0,
     ) -> None:
         self._run_fn = run_fn
@@ -59,6 +60,7 @@ class RunController:
         self._revision = evaluated_source_revision
         self._max, self._budget = max_retained, budget_bytes
         self._poll_unreaped, self._reaper_interval = poll_unreaped, reaper_interval_s
+        self._memory = memory   # optional: begin() before a Run, snapshot() after it
         self._lock = threading.Lock()
         self._active: str | None = None
         self._held = False
@@ -94,9 +96,17 @@ class RunController:
     def _work(self, run_id: str, fixture_id: str) -> None:
         status, reason, code, data, hold = "failed", "internal error", "internal_error", None, False
         try:
+            if self._memory is not None:
+                self._memory.begin()
             rep = self._run_fn(fixture_id, environment_label=self._label, evidence_source="live",
                                progress_callback=self._progress(run_id), evaluated_source_revision=self._revision)
             meta = rep["run_metadata"]
+            if self._memory is not None:
+                # Gate B evidence. Run_Metadata is outside the Evidence_Hash, so this never changes the measured payload.
+                try:
+                    meta["diagnostics"]["cgroup_memory"] = self._memory.snapshot()
+                except Exception:  # noqa: BLE001 - evidence only
+                    meta["diagnostics"]["cgroup_memory"] = {"status": "error"}
             data = report_mod.serialize(rep)
             status, reason, code = meta["run_status"], meta["failure"], None
             if status == "failed":
@@ -112,6 +122,8 @@ class RunController:
         except Exception:  # noqa: BLE001 - never leak internals; the slot is released in finally
             status, reason, code = "failed", "internal error", "internal_error"
         finally:
+            # Fail closed: any child that survived SIGKILL keeps the slot held, however the Run ended.
+            hold = hold or self._poll_unreaped() > 0
             with self._lock:
                 rec = self._runs[run_id]
                 rec.status, rec.reason, rec.error_code, rec.report_bytes = status, reason, code, data
