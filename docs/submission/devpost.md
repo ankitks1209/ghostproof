@@ -61,7 +61,8 @@ Kiro, Python 3.12, pytest, Hypothesis, FastAPI, React, TypeScript, Vite, IBM Ple
 
 - Public application: https://ghostproof.pages.dev
 - Repository: https://github.com/ankitks1209/ghostproof (public, MIT)
-- Demo video: [add after recording]
+- Demo video: https://youtu.be/zJtd5dulldg
+- Devpost project page: https://devpost.com/software/ghostproof-trust-beyond-tests (submitted by the project owner to Kiroween 2026 on 2026-12-04)
 - Gate B record: https://github.com/ankitks1209/ghostproof/blob/main/docs/feasibility/gate-b-results.md
 - CI: https://github.com/ankitks1209/ghostproof/actions
 

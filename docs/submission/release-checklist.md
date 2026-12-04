@@ -36,7 +36,7 @@ Nothing here is done by an agent. Tick items only when you have done and seen th
 
 ## 5. Submission
 
-- [ ] Record the video, under 3 minutes (`docs/submission/demo-walkthrough.md`). Put the link in the README and in Devpost.
-- [ ] Complete the Devpost form from `docs/submission/devpost.md`. Re-read every claim against `docs/limitations.md`.
-- [ ] Submit before the internal cutoff in the plan (Dec 4, 10:00 PM IST) or, at the latest, the official deadline (Dec 5, 03:30 IST). Check the clock and the Devpost page for the current deadline.
-- [ ] Save the submission confirmation.
+- [x] Video recorded (2:43.9) and published: https://youtu.be/zJtd5dulldg. Linked in the README and in `docs/submission/devpost.md`.
+- [x] Devpost form completed by the owner: https://devpost.com/software/ghostproof-trust-beyond-tests.
+- [x] Submitted by the owner to Kiroween 2026 on 2026-12-04 (UTC), before the official deadline of Dec 5, 03:30 IST, as reported by the owner. The earlier internal cutoff (Dec 4, 10:00 PM IST) had passed.
+- [ ] Save the submission confirmation. Not recorded here: the repository holds no confirmation and the agent has not seen it. Keep it outside the repository.

@@ -513,9 +513,10 @@ Note: earlier work on the Frontend report model and accessible tables after task
   - [ ]* 18.6 Run optional independent QA with Kiro Crew
     - Only if time remains before cutoff C7. Review against `docs/verification-matrix.md` and record findings. Never delays mandatory deliverables.
 
-- [ ] 19. Final checkpoint — Release and submission [HUMAN]
+- [x] 19. Final checkpoint — Release and submission [HUMAN]
   - A human creates and pushes the public GitHub repository (MIT, `.kiro/` committed, Recorded_Report committed), confirms CI passes, verifies the public Frontend URL with the Backend awake and asleep, records the demonstration video under three minutes, and submits to Devpost before Dec 4, 2026, 10:00 PM IST.
   - Done when: the repository URL, public application URL, CI run link, and video link are recorded in `README.md`.
+  - Done 2026-12-04: `README.md` now records the repository, the public application, the CI run for `4acd6e2` (https://github.com/ankitks1209/ghostproof/actions/runs/47422696862), the video (https://youtu.be/zJtd5dulldg) and the Devpost project (https://devpost.com/software/ghostproof-trust-beyond-tests). Submitted by the owner. Note: the Frontend with the Backend asleep was not verified (Requirement 19.10); the owner accepted that limitation in the Gate B decision, so it is not claimed as verified. The Gate B record is `docs/feasibility/gate-b-results.md`.
   - Ensure all tests pass, ask the user if questions arise.
   - _Requirements: 13.1, 18.1, 19.10_
 

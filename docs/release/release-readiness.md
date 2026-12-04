@@ -47,8 +47,8 @@ PASS with documented exceptions. Details: `docs/feasibility/gate-b-results.md`. 
 
 | Item | Note |
 |---|---|
-| Demo video (under 3 minutes) and its link in the README and Devpost | Script: `docs/submission/demo-walkthrough.md`. |
-| Devpost form, eligibility terms, category and deadline | The hackathon rules are not in the repository. Check the Devpost page. |
+| ~~Demo video and its link~~ | Done: https://youtu.be/zJtd5dulldg, linked in the README and Devpost text. |
+| ~~Devpost form~~ | Submitted by the owner: https://devpost.com/software/ghostproof-trust-beyond-tests. The submission confirmation is not in the repository. |
 
 ## Deadline note
 

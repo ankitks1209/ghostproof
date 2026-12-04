@@ -10,7 +10,9 @@ It is a hackathon MVP built on one small synthetic payment-retry module with a w
 - Public application: https://ghostproof.pages.dev (recorded evidence works with no backend)
 - Backend (free tier, sleeps when idle, first request can take about a minute): https://ghostproof-backend-rhmi.onrender.com
 - Repository: https://github.com/ankitks1209/ghostproof
-- Demo video: _to be added by the project owner after recording (task 19)_
+- Demo video: https://youtu.be/zJtd5dulldg
+- Devpost submission (Kiroween 2026): https://devpost.com/software/ghostproof-trust-beyond-tests
+- CI (green on the final release commit `4acd6e2`): https://github.com/ankitks1209/ghostproof/actions/runs/47422696862
 - License: MIT (`LICENSE`). Font notices: `THIRD_PARTY_NOTICES.md`.
 
 ## What the reference experiment shows
