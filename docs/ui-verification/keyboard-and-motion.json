@@ -1,0 +1,61 @@
+{
+ "initial": "Selected: PAY-001, mutant m1-5a4d4e9ccb75, 500 <= error.status < 600 replaced by 500 < error.status < 600. Weak SURVIVED; improved KILLED.",
+ "afterN": "Selected: PAY-001, mutant m1-dd1cf6c883f4, 500 <= error.status < 600 replaced by 500 <= error.status <= 600. Weak SURVIVED; improved KILLED.",
+ "afterG": "Selected: PAY-003, mutant m1-6e52a4bb27ff, attempt >= self.max_attempts replaced by attempt > self.max_attempts. Weak SURVIVED; improved KILLED.",
+ "suiteWeak": "weak",
+ "suiteImproved": "improved",
+ "suiteBoth": "both",
+ "viewMutated": "mutated",
+ "mutatedHasChangedSpan": true,
+ "mutatedLineCount": 29,
+ "viewBack": "original",
+ "lensOff": "Lens off",
+ "liveRegion": "Lens off. | Backend unavailable. Recorded evidence stays available.",
+ "f6": [
+  "region-topbar",
+  "region-dna",
+  "region-explorer",
+  "region-lens",
+  "region-inspector",
+  "region-dock"
+ ],
+ "shiftF6": "region-inspector",
+ "selectIgnoresN": true,
+ "helpOpen": true,
+ "helpClosedByEsc": true,
+ "focusRestoredTo": "dialog",
+ "singleKeysDisabled": true,
+ "dnaClick": {
+  "lens": "Selected: PAY-003, mutant m1-e10d4cadc200, attempt >= self.max_attempts replaced by not attempt >= self.max_attempts. Weak KILLED; improved KILLED.",
+  "realities": "PAY-003, mutant m1-e10d4cadc200",
+  "flowSelected": 2
+ },
+ "firstTabStops": [
+  "W● I●",
+  "W○ I●",
+  "Parallel RealitiesPAY-003, m",
+  "Evidence Flow",
+  "Provenance",
+  "Tables"
+ ],
+ "focusRing": [
+  "rgb(224, 164, 88)",
+  "2px",
+  "solid",
+  "2px"
+ ],
+ "externalRequests": [],
+ "dock_Provenance": "Measured evidence: the hashed Evidence_Payload and its inputs Field\tValue Evidence hash\t31",
+ "dock_Tables": "No incomplete analysis: every generated mutant and the challenge has a conclusive outcome.",
+ "dock_Limitations": "Limitations  GhostProof measures fault detection by the claimed tests on one synthetic exp",
+ "reducedMotion": {
+  "animationName": "none",
+  "animationDuration": "0s",
+  "transition": "0s"
+ },
+ "normalMotion": {
+  "animationName": "fade",
+  "animationDuration": "0.16s",
+  "transition": "0.12s, 0.12s"
+ }
+}

@@ -1,0 +1,154 @@
+{
+ "390": {
+  "text": [
+   {
+    "pair": "#a8a196 on #2a2620",
+    "ratio": 5.87,
+    "count": 4
+   },
+   {
+    "pair": "#a8a196 on #202226",
+    "ratio": 6.22,
+    "count": 19
+   },
+   {
+    "pair": "#a8a196 on #18191c",
+    "ratio": 6.87,
+    "count": 389
+   },
+   {
+    "pair": "#e0a458 on #2a2620",
+    "ratio": 6.89,
+    "count": 2
+   },
+   {
+    "pair": "#a8a196 on #121315",
+    "ratio": 7.26,
+    "count": 35
+   },
+   {
+    "pair": "#e0a458 on #202226",
+    "ratio": 7.3,
+    "count": 16
+   },
+   {
+    "pair": "#e0a458 on #121315",
+    "ratio": 8.52,
+    "count": 1
+   },
+   {
+    "pair": "#e6e1d6 on #2a2620",
+    "ratio": 11.53,
+    "count": 19
+   },
+   {
+    "pair": "#e6e1d6 on #202226",
+    "ratio": 12.22,
+    "count": 194
+   },
+   {
+    "pair": "#e6e1d6 on #18191c",
+    "ratio": 13.48,
+    "count": 579
+   },
+   {
+    "pair": "#e6e1d6 on #121315",
+    "ratio": 14.26,
+    "count": 46
+   }
+  ],
+  "nonText": [
+   {
+    "pair": "#a8a196 on #18191c",
+    "ratio": 6.87,
+    "count": 101
+   },
+   {
+    "pair": "#e0a458 on #2a2620",
+    "ratio": 6.89,
+    "count": 1
+   },
+   {
+    "pair": "#e0a458 on #18191c",
+    "ratio": 8.05,
+    "count": 14
+   }
+  ]
+ },
+ "1440": {
+  "text": [
+   {
+    "pair": "#a8a196 on #2a2620",
+    "ratio": 5.87,
+    "count": 16
+   },
+   {
+    "pair": "#a8a196 on #202226",
+    "ratio": 6.22,
+    "count": 76
+   },
+   {
+    "pair": "#a8a196 on #18191c",
+    "ratio": 6.87,
+    "count": 475
+   },
+   {
+    "pair": "#e0a458 on #2a2620",
+    "ratio": 6.89,
+    "count": 8
+   },
+   {
+    "pair": "#a8a196 on #121315",
+    "ratio": 7.26,
+    "count": 128
+   },
+   {
+    "pair": "#e0a458 on #202226",
+    "ratio": 7.3,
+    "count": 25
+   },
+   {
+    "pair": "#e0a458 on #121315",
+    "ratio": 8.52,
+    "count": 4
+   },
+   {
+    "pair": "#e6e1d6 on #2a2620",
+    "ratio": 11.53,
+    "count": 40
+   },
+   {
+    "pair": "#e6e1d6 on #202226",
+    "ratio": 12.22,
+    "count": 358
+   },
+   {
+    "pair": "#e6e1d6 on #18191c",
+    "ratio": 13.48,
+    "count": 1115
+   },
+   {
+    "pair": "#e6e1d6 on #121315",
+    "ratio": 14.26,
+    "count": 127
+   }
+  ],
+  "nonText": [
+   {
+    "pair": "#a8a196 on #18191c",
+    "ratio": 6.87,
+    "count": 118
+   },
+   {
+    "pair": "#e0a458 on #2a2620",
+    "ratio": 6.89,
+    "count": 1
+   },
+   {
+    "pair": "#e0a458 on #18191c",
+    "ratio": 8.05,
+    "count": 20
+   }
+  ]
+ }
+}

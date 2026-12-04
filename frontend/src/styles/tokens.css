@@ -1,0 +1,19 @@
+/* Night Bench: the approved tokens (docs/ui-design.md). No gradients, blur, glows or looping animation. */
+:root {
+  color-scheme: dark;
+  --bg: #121315;
+  --surface-1: #18191c;
+  --surface-2: #202226;
+  --band: #2a2620;          /* selected line band */
+  --bone: #e6e1d6;          /* primary text, detected glyphs */
+  --bone-2: #a8a196;        /* secondary text, inconclusive glyphs, essential control boundaries on surface 2 and the band */
+  --amber: #e0a458;         /* current focus, selection, mutated source */
+  --violet: #b69cff;        /* surviving mutations */
+  --border: #6e6a62;        /* region borders on the page background and surface 1 only */
+  --font-ui: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --font-serif: "IBM Plex Serif", Georgia, "Times New Roman", serif;
+  --u: 4px;                 /* base unit */
+  --target: 28px;           /* desktop DNA and controls (at least 24px) */
+}
+@media (max-width: 767px) { :root { --target: 44px; } }

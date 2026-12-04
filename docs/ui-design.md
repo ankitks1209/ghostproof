@@ -1,29 +1,97 @@
-# UI design: frozen product outline (Task 14 not complete)
+# GhostProof UI design: the Counterfactual Workbench (frozen, approved at Task 14)
 
-Status: **partial.** This file records only the product design frozen by the human in the Counterfactual Workbench review. Visual tokens (colors, typography, spacing, motion), detailed layouts, and tool-measured contrast values are **not yet decided**. They are recorded at Task 14. Nothing here is a frontend implementation.
+Product: GhostProof, the Counterfactual Workbench. Identity: **Night Bench**. Wordmark: gh○stpr●●f (hollow circle, then two filled circles, set in IBM Plex Mono Medium; the accessible name is "GhostProof"). Favicon: a hollow circle and a filled circle (`frontend/public/favicon.svg`). Tagline: **Would your tests notice?** Positioning: **Trust evidence, not green checkmarks.**
 
-## Product
+The product is a professional repository investigation workspace, not an analytics dashboard. There are no cards, gradients, blur, decorative glows or looping animation. Regions are separated by surface tone.
 
-- Product: GhostProof. Wordmark: gh○stpr●●f. Accessible name: GhostProof.
-- Theme: Night Bench. Tagline: "Would your tests notice?" Positioning: "Trust evidence, not green checkmarks."
-- Feel: a professional developer's repository verification workspace, not a generic analytics dashboard.
+Approved by the project owner on 2026-12-04. This file records the approved decisions and the measured verification of the implementation. Items not implemented or not verified are listed at the end.
 
-## Mandatory MVP interface
+## 1. Visual tokens
 
-Night Bench workspace; Repository Explorer (fixture source and requirement-linked file information); Mutation DNA (classified mutation outcomes); Ghost Lens (original and mutated source with verified context); Parallel Realities (weak versus improved outcomes); Evidence Flow (transitions between the two suites); accessible tables with equivalent data; recorded and live evidence modes; explicit availability, validation, provenance and error states.
+| Token | Value | Role |
+|---|---|---|
+| `--bg` | `#121315` | Page background |
+| `--surface-1` | `#18191C` | Panels, top bar, dock |
+| `--surface-2` | `#202226` | Controls, table headers, cards |
+| `--band` | `#2A2620` | Selected line band |
+| `--bone` | `#E6E1D6` | Primary text and detected glyphs |
+| `--bone-2` | `#A8A196` | Secondary text, inconclusive glyphs, **essential control boundaries on surface 2 and the band** |
+| `--amber` | `#E0A458` | Current focus, selection, mutated source |
+| `--violet` | `#B69CFF` | Surviving mutations |
+| `--border` | `#6E6A62` | Region borders on the page background and surface 1 only |
 
-Optional, in priority order: Ghost Replay, Evidence Chain, Detection Matrix, test-file differences. Deferred: Evidence Threads, Detailed Execution Timeline, K4 to K6.
+Amber means current focus, selection or mutated source. Violet means surviving mutations. Meaning never rests on colour alone: every outcome class also has its own shape or line style and its exact outcome code in the accessible name.
 
-## Report and visualization invariants
+**Note on `bone-2`.** The approved brief says to use "bone-2" for essential control boundaries on surface 2 and the band, but it does not give a value. The implementation maps `bone-2` to the existing secondary text tone `#A8A196` so that no new colour is invented. If a different `bone-2` was intended, change one custom property.
 
-- All counts and outcomes are per requirement. Global totals, if present, count unique mutant IDs with per-requirement breakdowns.
-- Preserve all 11 exact outcome codes and their reasons.
-- Keep CC-1 separate from generated mutation counts, adequacy, and main Flow totals.
-- Do not pair two independent reports. Loading a different report resets selection. Invalid reports show no partial results.
-- Recorded evidence stays available when the backend is unreachable.
-- No illustrative data in the production bundle. No simulated measurements, progress, or execution results.
-- Replay, if implemented, makes no network requests and cannot modify report bytes.
-- Predictions are evaluated only when both outcomes are KILLED or SURVIVED. There is no prediction score.
-- Replay default selection searches across all requirements: weak-survived/improved-killed first, then the reverse transition, then both conclusive, then executed in at least one suite, then executed CC-1. Within each group use requirement ID order, then mutant inventory order.
-- Every visualization has an accessible table alternative.
-- Fixture context is shown only from a verified Fixture_Snapshot (Requirement 18.13). Durations only from measured metadata, labelled "between recorded timestamps".
+Outcome classes: filled bone glyph and solid underline = KILLED (detected); hollow violet glyph and dashed violet underline = SURVIVED; hatched neutral glyph and wavy underline = inconclusive (INVALID_MUTANT, TIMEOUT, INFRASTRUCTURE_ERROR, COLLECTION_ERROR, TEST_ERROR, INCOMPLETE_EXECUTION, NO_EXECUTED_TESTS); dotted glyph and dotted underline = not executed (NOT_RUN, EMPTY_CLAIM). All 11 exact codes are preserved.
+
+## 2. Typography, spacing, focus, motion
+
+- IBM Plex Sans 14px/20px for the interface (Regular and SemiBold). IBM Plex Mono 14px/22px for code and 12px/16px for graph labels. IBM Plex Mono Medium for the wordmark. IBM Plex Serif Italic 20px/28px for the central question.
+- Fonts are self-hosted from `frontend/src/fonts/` under the SIL Open Font License 1.1 (`OFL.txt`, `THIRD_PARTY_NOTICES.md`). Local fallbacks are system UI, system monospace and Georgia. No font service is contacted: the browser check recorded 0 external requests.
+- 4px base unit. 12px and 16px panel padding. Focus ring: 2px amber with 2px offset (measured in Chrome: `rgb(224, 164, 88)`, 2px, solid, offset 2px).
+- Motion: selection highlight and Flow strand emphasis 120ms, original/mutated changed-span crossfade 160ms. `prefers-reduced-motion: reduce` disables all animation and transition (measured: animation `none`, transition `0s`; with motion allowed: `fade` 0.16s and 0.12s). Nothing simulates execution progress.
+
+## 3. Contrast (measured, not assumed)
+
+Tool 1: `wcag-contrast` 3.0.0 (WCAG 2.x formula), run in a temporary folder outside the repository.
+
+| Colour | on `#121315` | on Surface 1 `#18191C` | on Surface 2 `#202226` | on band `#2A2620` |
+|---|---|---|---|---|
+| Bone `#E6E1D6` | 14.26 | 13.48 | 12.22 | 11.53 |
+| Secondary / bone-2 `#A8A196` | 7.26 | 6.87 | 6.22 | 5.87 |
+| Amber `#E0A458` | 8.52 | 8.05 | 7.30 | 6.89 |
+| Violet `#B69CFF` | 8.13 | 7.69 | 6.97 | 6.58 |
+| Border `#6E6A62` | 3.45 | 3.27 | **2.96** | **2.79** |
+
+The Surface 1 column matches the ratios in the brief (13.48, 6.87, 8.05, 7.69, 3.27). The border token is below 3:1 on Surface 2 and on the band, so essential control boundaries there use bone-2 (6.22 and 5.87).
+
+Tool 2: rendered check in Google Chrome 158 (headless), `scripts/browser-checks/contrast.mjs`. It reads the computed colour and the effective opaque background of every visible text node and every control border, on all dock tabs at 1440px and on all mobile tabs at 390px. Results are in `docs/ui-verification/rendered-contrast.json`.
+
+- Lowest rendered text contrast: **5.87:1** (`#a8a196` on the band). Every text pair is at least 4.5:1.
+- Lowest rendered control-border contrast: **6.87:1** (bone-2 on Surface 1). Every border is at least 3:1.
+- Violet is used only for glyph strokes and the dashed underline, never for text (6.97 on Surface 2, 7.69 on Surface 1, both above 3:1).
+- Table cell borders on Surface 2 and the band also use bone-2.
+
+Tool 3: axe-core 4.14.1 (WCAG 2.0 A and AA, 2.1 AA, 2.2 AA and best-practice rules) found **0 violations** at 1440, 1280, 1024, 900, 768 and 390px on the recorded view. The earlier build had four findings (ARIA table roles without rows, an unfocusable scrollable region, an empty header, a missing favicon request). They were fixed and re-measured. axe covers only what automation can check. It is not a certification.
+
+## 4. Layout
+
+| Width | Layout |
+|---|---|
+| 1440px and wider | Persistent top bar. Central question and Mutation DNA strip. Three columns: Repository Explorer, Ghost Lens, Parallel Realities inspector. Bottom evidence dock with Evidence Flow, Provenance, Tables and Limitations. |
+| 1024 to 1439px | Explorer becomes a drawer opened by the visible **Files** button (closes with Esc). |
+| 768 to 1023px | Source and Inspector are tabs. DNA and the dock stay. |
+| below 768px | Compact top bar with the persistent evidence label. Horizontally scrollable DNA with 44px buttons. Tabs: Code, Realities, Flow, More. Code wraps with hanging indentation. Vertical Evidence Flow. Previous, Next and Next ghost controls in the Code tab. |
+
+Targets: desktop controls at least 24px (measured smallest 24px, a summary toggle; selects and buttons 28px), DNA buttons 28px. Mobile controls and DNA buttons 44px (measured smallest 44px). Measured page overflow: 0px at 390, 768, 900, 1024, 1280 and 1440. Horizontal scrolling is used instead of shrinking targets.
+
+## 5. Mandatory features (implemented)
+
+- **Mutation DNA**: real buttons in a CSS grid, rows Weak and Improved, grouped by qualified symbol in inventory order, per-requirement counts, adequacy denominators, incomplete-analysis markers and discard counts. CC-1 appears after a labelled divider and is excluded from counts and adequacy. Hover and focus previews only repeat recorded results. Groups with more than 40 mutants collapse into a summary button instead of shrinking targets.
+- **Repository Explorer**: lists the verified fixture files and the requirement-to-symbol associations from the manifest, with a note that association is not specificity or coverage.
+- **Ghost Lens**: verified source, UTF-8 byte offsets converted to string indexes, outcome-specific underlines (up to three lanes with overflow counts), Both mode with paired gutter marks, an inline counterfactual card (original lines, modified lines, exact change, both outcomes), and an Original/Mutated switch that is enabled only when the rebuilt file's SHA-256 equals `mutant_source_sha256` (or the challenge `source_sha256`). Otherwise only the recorded diff is shown. If fixture context fails verification the report stays valid and the viewer says why the source is unavailable.
+- **Parallel Realities**: a real two-by-two table. Original code shows baseline results shared by the claim. Mutated code shows exact outcomes, failing node IDs and measured phase states. No durations are shown because the payload has none.
+- **Evidence Flow**: handwritten SVG, one strand per mutant and requirement, left half by weak outcome and right half by improved outcome, zero-count nodes hidden in the graph, CC-1 in a separate figure, vertical on mobile, and a transition matrix table (non-zero rows plus the full 11 by 11 grid).
+- **Recorded and live evidence**: the recorded report loads with no Backend. The Backend client uses only the six approved operations. The state machine covers starting, retry, unavailable, busy 409, accepted, polling with the Backend's actual finished and planned counts, completed, failed, HTTP errors, unreadable report and withheld snapshot. A completed live run offers **Open in workspace**. It never replaces the selected report on its own. Changing the report remounts the workbench, which resets all selection.
+- **Provenance and limitations**: separate tables for the hashed Evidence_Payload and the unhashed Run_Metadata, hash verification status, digests and revision. A permanent Limitations link opens the five contextual limitations.
+- **Shared selection** across DNA, Lens, inspector, Flow and tables. **Shortcuts**: F6 and Shift+F6 between regions (verified: topbar, DNA, explorer, lens, inspector, dock), n, p, g, l, w, b, i, o, ? and Esc. Each has a visible control. Single-key shortcuts can be turned off and are ignored in fields and with modifier keys. Selection, availability and errors are announced in polite live regions.
+- Every visualization has an equivalent table. Nothing relies on hover or colour alone.
+
+## 6. Verification actually performed
+
+Browser: Google Chrome 158 headless, driven by `puppeteer-core` 26.0.0 from a temporary folder (no repository dependency). Scripts are in `frontend/scripts/browser-checks/`, outputs in `docs/ui-verification/`, screenshots in `docs/ui-verification/screenshots/`.
+
+- Layout, overflow, target sizes, axe: six widths (`axe-and-layout.json`). Tab views and the drawer at 390, 768 and 1024 (`tabs-and-overflow.json`).
+- Keyboard-only path and motion (`keyboard-and-motion.json`): shortcuts n, g, w, i, b, o and l; F6 cycle; Shift+F6; ignored inside a select; help dialog opens and closes with Esc and returns focus to its button; single-key shortcuts can be disabled; a DNA click updates the Lens, the inspector and the Flow; reduced motion.
+- Live run end to end in the browser against a **local** Backend (`live.mjs`, screenshot `live-1440.png`): states "accepted", "11 of 22 executions finished", "Open in workspace", then the live report opens with verified live sources. Only the six approved endpoints were requested.
+- Unit tests (`npm test`): Canonical_JSON cross-language vectors, hash and invariants, snapshot verification, byte-offset conversion, lane assignment, Flow transitions (all 121 outcome pairs), selection, shortcuts, state machine.
+
+## 7. Not done or not verified
+
+- **Optional features are not implemented**: Ghost Replay, Evidence Chain layout, Detection Matrix, read-only test-file differences. Evidence Threads, the detailed Execution Timeline and K4 to K6 stay deferred.
+- **Only Chrome was tested.** Firefox and Safari were not run. No screen reader (VoiceOver, NVDA) was used, so announcements are verified only as live-region text, not as spoken.
+- **No component tests with a DOM test library** (task 15.7, optional). The browser scripts above are the component-level evidence.
+- The hosted Pages site and the hosted Backend have not been tested with this build. The Backend was local.
+- The visual design has had no human review of the rendered result yet.

@@ -218,7 +218,7 @@ export function DownloadReportButton({ bytes, filename }: { bytes: Uint8Array; f
     a.click();
     URL.revokeObjectURL(url);
   };
-  return <button type="button" onClick={onClick}>Download report ({filename}, exact Canonical_JSON bytes)</button>;
+  return <button type="button" onClick={onClick} aria-label={`Download JSON: ${filename}, the exact Canonical_JSON bytes`}>Download JSON</button>;
 }
 
 export function SnapshotStatus({ snapshot }: { snapshot: SnapshotResult | null }) {
