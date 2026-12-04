@@ -20,7 +20,7 @@ OUT = ROOT / "docs" / "verification-matrix.md"
 
 STATUS = {
     "T": "Verified (test)", "C": "Verified (CI)", "B": "Verified (local browser)", "H": "Verified (human, Gate A)",
-    "D": "Documented", "P": "Partial", "G": "Pending (Gate B)",
+    "D": "Documented", "P": "Partial", "G": "Pending (Gate B)", "M": "Measured (hosted, decision pending)",
 }
 
 # short names for evidence files
@@ -117,7 +117,7 @@ add("13.6", "C", f"{F['cli']} (metadata-only differences compare identical), {CI
 add("14.1 14.2 14.3", "T", f"{F['api']} (invalid, extra-field and unknown-fixture requests start nothing)")
 add("14.4 14.5", "T", f"{F['api']} (exactly six operations, no input selects code)")
 add("14.6 14.7 14.8 14.9", "D", f"{F['tm']}, {F['rd']}, {F['lim']}, the Limitations panel in the Frontend ({F['ui']})")
-add("15.1", "P", f"{F['ctl']}, {F['api']}, docs/feasibility/gate-b-local-dryrun.json (202 in 0.001 s locally)", "The 2 s limit is measured only on a local Backend. The hosted measurement belongs to Gate B.")
+add("15.1", "M", f"{F['ctl']}, {F['api']}, docs/feasibility/gate-b-results.md", "Hosted: 202 in 0.418 s against the 2 s provisional limit, one client, one day. The Gate B decision is not recorded.")
 add("15.2 15.3 15.4 15.6 15.7 15.13", "T", f"{F['ctl']}, {F['api']}")
 add("15.5", "T", f"{F['orch']} (deadline exhaustion), {F['ctl']} (failed Run keeps its Report)")
 add("15.8", "P", f"{F['ctl']}", "State lives in process memory by construction (no persistence code). No test asserts the absence of storage.")
@@ -154,10 +154,10 @@ add("18.14", "T", f"{F['fsnap']}, {F['snap']} (a failed snapshot never invalidat
 add("18.15", "D", f"{F['ui']}, {F['rc']}, {F['lim']}")
 # --- Requirement 19
 add("19.1 19.2 19.3", "H", f"{F['ga']} (human decision PASS, A1 to A10)")
-add("19.4", "G", f"{F['gb']}, scripts/gate_b.py", "Tooling and a local dry run exist. The hosted run is a human step.")
-add("19.5", "G", f"{F['gb']}, {F['gbh']} (human-reported observation at 0c2b723, historical)", "Measured values for the final release are not yet recorded.")
+add("19.4", "M", f"docs/feasibility/gate-b-results.md, scripts/gate_b.py", "Script run once against the hosted Backend. Manual steps 6 to 10 are not measured. The Gate B decision is not recorded.")
+add("19.5", "M", f"docs/feasibility/gate-b-results.md, docs/feasibility/gate-b-hosted-evidence/gate-b-results.json", "Hosted: memory 111,538,176 B, size 34,240 B, 409 matched, compatible, identical to CLI. Decision not recorded.")
 add("19.6", "G", F["gb"], "Cold start and recovery are manual steps 7 and 8.")
-add("19.7", "G", f"{F['gbh']} (63 s against the 60 s target, human-reported, historical)", "The comparison is a recorded measurement. The final-release comparison is pending.")
+add("19.7", "M", f"docs/feasibility/gate-b-results.md", "Memory limit met. Duration 61.41 s against the 60 s target is a target deviation for the human to decide. Decision not recorded.")
 add("19.8", "P", f"{F['ga']}", "No Gate A item failed. Gate B is not yet run, so the stop rule has not been tested.")
 add("19.9", "G", "ghostproof/engine/config.py (values are provisional defaults)", "Task 17.3 waits for the human decision on Gate B.")
 add("19.10", "P", f"{F['axe']} (recorded evidence loads with no Backend)", "Reachability while the hosted Backend sleeps is Gate B manual step 9.")
@@ -209,6 +209,7 @@ def render() -> str:
         "| Verified (human, Gate A) | Recorded by the human in `docs/feasibility/gate-a-results.md`. |",
         "| Documented | A required statement exists in the named document. |",
         "| Partial | Some of the criterion is verified. The note names what is not. |",
+        "| Measured (hosted, decision pending) | Measured on the hosted deployment on one day (`docs/feasibility/gate-b-results.md`). The human has not recorded the Gate B decision. Gate B is **not** passed. |",
         "| Pending (Gate B) | Needs hosted measurements that the human has not recorded yet. Gate B is **not** passed. |",
         "",
         f"Totals over {len(all_ids)} criteria: " + "; ".join(f"{k} {v}" for k, v in sorted(counts.items(), key=lambda kv: -kv[1])) + ".",

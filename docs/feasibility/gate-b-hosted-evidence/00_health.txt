@@ -1,0 +1,19 @@
+# 00_health
+Collected (UTC, client clock): 2026-12-04T15:10:41Z
+Method: automated, curl from the agent workstation, before the Gate B script ran
+Request: GET https://ghostproof-backend-rhmi.onrender.com/api/v1/health
+Client-measured total time: 0.983820 s
+Sanitization: provider routing headers removed. Body unmodified.
+
+## Response headers
+HTTP/2 200 
+date: Fri, 04 Dec 2026 15:10:42 GMT
+content-type: application/json
+server: cloudflare
+vary: Origin
+vary: Accept-Encoding
+x-render-origin-server: uvicorn
+cf-cache-status: DYNAMIC
+
+## Body
+{"version":"0.1.0","evaluated_source_revision":"36a5c8baf842f65480332184b6d5408a7686d1fd"}

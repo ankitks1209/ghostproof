@@ -1,0 +1,19 @@
+# 01_fixtures
+Collected (UTC, client clock): 2026-12-04T15:10:42Z
+Method: automated, curl from the agent workstation, before the Gate B script ran
+Request: GET https://ghostproof-backend-rhmi.onrender.com/api/v1/fixtures
+Client-measured total time: 0.828113 s
+Sanitization: provider routing headers removed. Body unmodified.
+
+## Response headers
+HTTP/2 200 
+date: Fri, 04 Dec 2026 15:10:43 GMT
+content-type: application/json
+server: cloudflare
+vary: Origin
+vary: Accept-Encoding
+x-render-origin-server: uvicorn
+cf-cache-status: DYNAMIC
+
+## Body
+[{"fixture_id":"payment_retry","title":"Payment retry policy","description":"Synthetic payment-retry module with weak and improved test suites.","requirement_ids":["PAY-001","PAY-003"]}]

@@ -34,9 +34,11 @@ def test_every_cited_file_exists():
 
 
 def test_gaps_are_listed_not_hidden():
-    for cid in ("19.4", "19.5", "19.6", "19.7", "19.9"):
+    for cid in ("19.6", "19.9"):
         assert m.E[cid][0] == "G", cid          # Gate B items stay Pending until the human records them
-    for cid in ("5.7", "5.8", "8.9", "13.3", "15.1", "15.8", "17.11", "18.4", "18.8", "18.9", "18.10", "19.8", "19.10", "20.3", "20.4"):
+    for cid in ("15.1", "19.4", "19.5", "19.7"):
+        assert m.E[cid][0] == "M" and m.E[cid][2], cid   # measured on the hosted deployment, decision still pending
+    for cid in ("5.7", "5.8", "8.9", "13.3", "15.8", "17.11", "18.4", "18.8", "18.9", "18.10", "19.8", "19.10", "20.3", "20.4"):
         assert m.E[cid][0] in ("P", "G") and m.E[cid][2], cid   # partial entries must say what is missing
     assert all(m.E[c][1] for c in m.E)
 

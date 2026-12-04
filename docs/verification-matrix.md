@@ -12,9 +12,10 @@ Status values:
 | Verified (human, Gate A) | Recorded by the human in `docs/feasibility/gate-a-results.md`. |
 | Documented | A required statement exists in the named document. |
 | Partial | Some of the criterion is verified. The note names what is not. |
+| Measured (hosted, decision pending) | Measured on the hosted deployment on one day (`docs/feasibility/gate-b-results.md`). The human has not recorded the Gate B decision. Gate B is **not** passed. |
 | Pending (Gate B) | Needs hosted measurements that the human has not recorded yet. Gate B is **not** passed. |
 
-Totals over 207 criteria: Verified (test) 146; Partial 16; Verified (local browser) 16; Documented 12; Verified (CI) 8; Pending (Gate B) 5; Verified (human, Gate A) 4.
+Totals over 207 criteria: Verified (test) 146; Verified (local browser) 16; Partial 15; Documented 12; Verified (CI) 8; Measured (hosted, decision pending) 4; Verified (human, Gate A) 4; Pending (Gate B) 2.
 
 Evidence from the human-reported hosted run at revision `0c2b723` (`docs/feasibility/gate-b-historical-observations-0c2b723.md`) is historical. It is kept apart from the measurements of the final release, and it is cited only where a criterion concerns the hosted result.
 
@@ -227,7 +228,7 @@ Evidence from the human-reported hosted run at revision `0c2b723` (`docs/feasibi
 
 | ID | Criterion | Status | Evidence | Note |
 |---|---|---|---|---|
-| 15.1 | WHILE no Run is active, WHEN the Backend accepts a valid Run request, THE Run_Controller SHALL start one Ru... | Partial | tests/backend/test_controller.py, tests/backend/test_api.py, docs/feasibility/gate-b-local-dryrun.json (202 in 0.001 s locally) | The 2 s limit is measured only on a local Backend. The hosted measurement belongs to Gate B. |
+| 15.1 | WHILE no Run is active, WHEN the Backend accepts a valid Run request, THE Run_Controller SHALL start one Ru... | Measured (hosted, decision pending) | tests/backend/test_controller.py, tests/backend/test_api.py, docs/feasibility/gate-b-results.md | Hosted: 202 in 0.418 s against the 2 s provisional limit, one client, one day. The Gate B decision is not recorded. |
 | 15.2 | WHILE a Run is active, IF the Backend receives another Run request, THEN THE Run_Controller SHALL reject th... | Verified (test) | tests/backend/test_controller.py, tests/backend/test_api.py |  |
 | 15.3 | THE Run_Controller SHALL hold no queue of pending Runs. | Verified (test) | tests/backend/test_controller.py, tests/backend/test_api.py |  |
 | 15.4 | WHEN a client requests the status of a Run, THE Backend SHALL return one of `running`, `completed`, or `fai... | Verified (test) | tests/backend/test_controller.py, tests/backend/test_api.py |  |
@@ -303,10 +304,10 @@ Evidence from the human-reported hosted run at revision `0c2b723` (`docs/feasibi
 | 19.1 | Feasibility_Gate_A SHALL be the first implementation milestone and SHALL complete before Frontend or Backen... | Verified (human, Gate A) | docs/feasibility/gate-a-results.md (human decision PASS, A1 to A10) |  |
 | 19.2 | WHEN Feasibility_Gate_A is executed against the hosted deployment, Feasibility_Gate_A SHALL record pass or... | Verified (human, Gate A) | docs/feasibility/gate-a-results.md (human decision PASS, A1 to A10) |  |
 | 19.3 | Feasibility_Gate_A SHALL require neither the complete Verification_Engine, nor the full reference Run, nor... | Verified (human, Gate A) | docs/feasibility/gate-a-results.md (human decision PASS, A1 to A10) |  |
-| 19.4 | WHEN the Verification_Engine and Backend API are functional, Feasibility_Gate_B SHALL be executed against t... | Pending (Gate B) | docs/feasibility/gate-b.md, scripts/gate_b.py | Tooling and a local dry run exist. The hosted run is a human step. |
-| 19.5 | WHEN Feasibility_Gate_B is executed, Feasibility_Gate_B SHALL record measured values for: complete referenc... | Pending (Gate B) | docs/feasibility/gate-b.md, docs/feasibility/gate-b-historical-observations-0c2b723.md (human-reported observation at 0c2b723, historical) | Measured values for the final release are not yet recorded. |
+| 19.4 | WHEN the Verification_Engine and Backend API are functional, Feasibility_Gate_B SHALL be executed against t... | Measured (hosted, decision pending) | docs/feasibility/gate-b-results.md, scripts/gate_b.py | Script run once against the hosted Backend. Manual steps 6 to 10 are not measured. The Gate B decision is not recorded. |
+| 19.5 | WHEN Feasibility_Gate_B is executed, Feasibility_Gate_B SHALL record measured values for: complete referenc... | Measured (hosted, decision pending) | docs/feasibility/gate-b-results.md, docs/feasibility/gate-b-hosted-evidence/gate-b-results.json | Hosted: memory 111,538,176 B, size 34,240 B, 409 matched, compatible, identical to CLI. Decision not recorded. |
 | 19.6 | WHEN Feasibility_Gate_B is executed, Feasibility_Gate_B SHALL record the measured Backend cold-start time a... | Pending (Gate B) | docs/feasibility/gate-b.md | Cold start and recovery are manual steps 7 and 8. |
-| 19.7 | Feasibility_Gate_B SHALL compare the measured aggregate peak memory with the provisional limit of 450 MB an... | Pending (Gate B) | docs/feasibility/gate-b-historical-observations-0c2b723.md (63 s against the 60 s target, human-reported, historical) | The comparison is a recorded measurement. The final-release comparison is pending. |
+| 19.7 | Feasibility_Gate_B SHALL compare the measured aggregate peak memory with the provisional limit of 450 MB an... | Measured (hosted, decision pending) | docs/feasibility/gate-b-results.md | Memory limit met. Duration 61.41 s against the 60 s target is a target deviation for the human to decide. Decision not recorded. |
 | 19.8 | IF any item of Feasibility_Gate_A or Feasibility_Gate_B fails, THEN the project SHALL stop the implementati... | Partial | docs/feasibility/gate-a-results.md | No Gate A item failed. Gate B is not yet run, so the stop rule has not been tested. |
 | 19.9 | WHEN Feasibility_Gate_B passes, THE project SHALL record the validated values of Execution_Timeout, Run_Dea... | Pending (Gate B) | ghostproof/engine/config.py (values are provisional defaults) | Task 17.3 waits for the human decision on Gate B. |
 | 19.10 | WHILE the Backend is sleeping or unavailable, THE Frontend SHALL remain reachable at its public URL. | Partial | docs/ui-verification/axe-and-layout.json (recorded evidence loads with no Backend) | Reachability while the hosted Backend sleeps is Gate B manual step 9. |

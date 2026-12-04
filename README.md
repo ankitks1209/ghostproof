@@ -95,7 +95,7 @@ Design, requirements and the task plan are in `.kiro/specs/ghostproof-mvp/`. The
 
 **Hosted experiment at revision `0c2b723`** (reported by the project owner, historical; `docs/feasibility/gate-b-historical-observations-0c2b723.md`): the hosted Report had the same Evidence_Hash as the recorded one and compared `identical`; 22 of 22 executions completed; the engine took 63 seconds against the 60 second design target. That is a target deviation recorded for the owner's decision. It is not a Gate B result.
 
-**Gate B** (final release acceptance): **not yet recorded.** Cold start, aggregate memory, run duration and the other items are measured by `scripts/gate_b.py` and the manual steps in `docs/feasibility/gate-b.md`. Until the project owner records them, no Gate B claim is made. The numeric limits in `ghostproof/engine/config.py` are provisional defaults.
+**Gate B** (final release acceptance): **measured in part, decision not recorded.** On 2026-12-04, at revision `36a5c8b`, `scripts/gate_b.py` against the production Backend showed: run accepted in 0.418 s, a second request rejected with 409 `busy`, 22 of 22 executions completed, Report 34,240 bytes, hosted Evidence_Payload identical to the CLI and to the Recorded_Report, lifetime cgroup peak 111,538,176 bytes against the 450,000,000 byte provisional limit. The run took 61.41 s client-observed against the 60 s design target. That is a target deviation for the owner to decide. Cold start, recovery, Frontend reachability while the Backend sleeps, the browser live run and the zero-cost re-check are not measured. Details and files: `docs/feasibility/gate-b-results.md`. Gate B is not marked passed.
 
 ## Limitations
 

@@ -28,3 +28,5 @@ Status: **historical evidence. It is not Gate B, and it is not a measurement of 
 ## What is still to be measured for the final release
 
 Aggregate peak memory (cgroup evidence), cold start and recovery, hosted-versus-CLI comparison of the final release, the 409 check, release compatibility, and frontend reachability while the Backend sleeps. See `docs/feasibility/gate-b.md`. Nothing here may be copied into the Gate B results as if it were a final-release measurement.
+
+Final-release hosted measurements (revision `36a5c8b`, 2026-12-04) are in `docs/feasibility/gate-b-results.md`. They are kept separate from this historical observation.
