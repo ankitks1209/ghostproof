@@ -44,6 +44,8 @@ Read the memory block carefully. `lifetime_peak_bytes` is the high-water mark of
 
 ## 3. Manual measurements
 
+**Run these in the order given in `docs/feasibility/gate-b-manual-runbook.md`.** Opening the Pages URL wakes the Backend, so step 9 below must not be done during step 7's idle wait. The runbook also sets the idle rule and the evidence folders.
+
 6. **Browser, live run.** Open `https://ghostproof.pages.dev` in a private window. Wait for "Backend: live". Choose **Run live verification**. Note the counts shown (they come from the Backend), then **Open in workspace**. Download JSON and confirm `ghostproof compare gate-b-hosted/hosted-report.json <downloaded file>` prints `identical`. Record the browser and version, and any console errors.
 7. **Cold start.** Leave the Backend untouched for at least 16 minutes (the Free plan spins down after 15 minutes without traffic). Then run `curl -sS -w '\n%{time_total}\n' https://ghostproof-backend-rhmi.onrender.com/api/v1/health` and record the time. This is the measured cold start (Requirement 19.6). If you cannot wait, record "not measured" and the reason.
 8. **Recovery.** Immediately after step 7, repeat step 2 once. Record whether the Run completed and whether the Report is `identical`.

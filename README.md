@@ -10,7 +10,7 @@ It is a hackathon MVP built on one small synthetic payment-retry module with a w
 - Public application: https://ghostproof.pages.dev (recorded evidence works with no backend)
 - Backend (free tier, sleeps when idle, first request can take about a minute): https://ghostproof-backend-rhmi.onrender.com
 - Repository: https://github.com/ankitks1209/ghostproof
-- Demo video: _to be added by the project owner (task 19)_
+- Demo video: _to be added by the project owner after recording (task 19)_
 - License: MIT (`LICENSE`). Font notices: `THIRD_PARTY_NOTICES.md`.
 
 ## What the reference experiment shows
@@ -58,7 +58,7 @@ See `docs/reproducibility.md`. In short: run the command above and `compare` it 
 ### Tests
 
 ```bash
-.venv/bin/python -m pytest -q                    # engine, Backend, probe (hundreds of tests, properties with Hypothesis)
+.venv/bin/python -m pytest -q                    # engine, Backend, probe (532 tests, properties with Hypothesis)
 cd frontend && npm ci && npm run lint && npm test && npm run build && npm run verify:evidence
 ```
 
@@ -95,7 +95,7 @@ Design, requirements and the task plan are in `.kiro/specs/ghostproof-mvp/`. The
 
 **Hosted experiment at revision `0c2b723`** (reported by the project owner, historical; `docs/feasibility/gate-b-historical-observations-0c2b723.md`): the hosted Report had the same Evidence_Hash as the recorded one and compared `identical`; 22 of 22 executions completed; the engine took 63 seconds against the 60 second design target. That is a target deviation recorded for the owner's decision. It is not a Gate B result.
 
-**Gate B** (final release acceptance): **measured in part, decision not recorded.** On 2026-12-04, at revision `36a5c8b`, `scripts/gate_b.py` against the production Backend showed: run accepted in 0.418 s, a second request rejected with 409 `busy`, 22 of 22 executions completed, Report 34,240 bytes, hosted Evidence_Payload identical to the CLI and to the Recorded_Report, lifetime cgroup peak 111,538,176 bytes against the 450,000,000 byte provisional limit. The run took 61.41 s client-observed against the 60 s design target. That is a target deviation for the owner to decide. Cold start, recovery, Frontend reachability while the Backend sleeps, the browser live run and the zero-cost re-check are not measured. Details and files: `docs/feasibility/gate-b-results.md`. Gate B is not marked passed.
+**Gate B** (final release acceptance): **measured in part. The Gate B decision is not recorded and Gate B is not marked passed.** On 2026-12-04, at Backend revision `36a5c8b` (Render Free), `scripts/gate_b.py` against the production Backend showed: run accepted in 0.418 s, a second request rejected with 409 `busy`, 22 of 22 executions completed, Report 34,240 bytes, hosted Evidence_Payload identical to the CLI and to the Recorded_Report, lifetime cgroup peak 111,538,176 bytes against the 450,000,000 byte provisional limit. The run took 61.41 s client-observed against the 60 s design target. The project owner accepted that as a documented **target deviation**, not a failed acceptance criterion, on condition that the mandatory limits hold. Not yet measured: cold start, recovery after hibernation, Frontend reachability while the Backend sleeps, the browser live run and the zero-cost re-check (`docs/feasibility/gate-b-manual-runbook.md`). Details and files: `docs/feasibility/gate-b-results.md`. The Frontend in production is revision `de60313`. These are measurements of one deployment on one day.
 
 ## Limitations
 
@@ -124,9 +124,11 @@ More, in `docs/limitations.md`:
 | `docs/ui-design.md`, `docs/ui-verification/` | Approved design and browser checks |
 | `docs/feasibility/` | Gate A results, Gate B procedure and results template |
 | `docs/release/packaging-verification.md` | Backend packaging check |
-| `docs/submission/` | Demo walkthrough, Devpost text, release checklist |
+| `docs/architecture.md` | How the engine, Backend and Frontend fit together |
+| `docs/submission/` | Demo script, Devpost text, Kiro usage, release checklist |
+| `docs/release/release-readiness.md` | What was verified for release and what is still human-only |
 | `docs/kiro-hook-proposal.md` | A proposed, not activated, Kiro hook |
 
 ## Built with Kiro
 
-The project follows a Kiro spec: requirements, design and tasks in `.kiro/specs/ghostproof-mvp/`, and project steering in `.kiro/steering/`. A bounded hook is proposed in `docs/kiro-hook-proposal.md` and is not active.
+The project follows a Kiro spec: 21 requirements, a design and a task plan with human approval points in `.kiro/specs/ghostproof-mvp/`, and four steering files in `.kiro/steering/` that every session loaded. A bounded hook is proposed in `docs/kiro-hook-proposal.md` and is not active. The narrative is in `docs/submission/kiro-usage.md`.

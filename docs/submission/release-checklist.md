@@ -13,9 +13,10 @@ Nothing here is done by an agent. Tick items only when you have done and seen th
 ## 2. Gate B (measure, then decide)
 
 - [ ] Run `.venv/bin/python scripts/gate_b.py --base-url https://ghostproof-backend-rhmi.onrender.com --out-dir gate-b-hosted`.
-- [ ] Do the manual steps 6 to 10 in `docs/feasibility/gate-b.md` (browser live run, cold start, recovery, frontend while the Backend sleeps, zero-cost re-check).
+- [ ] Do the manual steps 6 to 10 in the order given in `docs/feasibility/gate-b-manual-runbook.md` (cold start and recovery first, then the browser live run, then, after a second idle window, the Frontend while the Backend sleeps; the zero-cost re-check in between). Opening the Pages URL wakes the Backend, so it must not happen inside an idle window.
 - [ ] Fill `docs/feasibility/gate-b-results.md` with real values and the evidence paths. Keep `docs/feasibility/gate-b-historical-observations-0c2b723.md` separate and labelled historical.
-- [ ] Classify each deviation yourself. The 63 s run against the 60 s design target is a **target deviation** until you decide otherwise. Mandatory limits are the Execution_Timeout, the Run_Deadline, the 450,000,000 byte memory limit with sufficient cgroup evidence, the 409 check, hosted-versus-CLI `identical`, and zero cost.
+- [x] The 61.41 s run is accepted as a documented target deviation (owner, 2026-12-04, conditional on the zero-cost re-check). Gate B itself is not decided.
+- [ ] Classify any other deviation yourself. The 63 s run against the 60 s design target is a **target deviation** until you decide otherwise. Mandatory limits are the Execution_Timeout, the Run_Deadline, the 450,000,000 byte memory limit with sufficient cgroup evidence, the 409 check, hosted-versus-CLI `identical`, and zero cost.
 - [ ] Record the Gate B decision (PASS, FAIL, or accepted deviation) with your name and the date.
 - [ ] If you pass it: approve the measured values, then task 17.3 writes them to `ghostproof/engine/config.py` and `docs/limits.md`.
 
