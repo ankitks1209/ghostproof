@@ -36,7 +36,7 @@ The last line must be `identical`. The CLI run takes a few seconds on a laptop. 
 
 ## Live run (optional, only if you verified it that day)
 
-The hosted Backend is on a free plan. After idle it needs about a minute to wake, and the measured run took 61.41 seconds against a 60 second design target (accepted as a deviation). If you show it, say that: "On the free tier this takes about a minute." Show the real counts ("N of 22 executions finished") and **Open in workspace**. The badge changes to "Live run". If the Backend is asleep or the run fails, show the "Backend: starting" or "unavailable" message. That is a real, designed state and the recorded evidence stays usable. Do not film a live segment unless the Gate B manual steps have passed for you.
+The hosted Backend is on a free plan. After idle it needs about a minute to wake, and the measured runs took 61 to 67 seconds against a 60 second design target (accepted as deviations). If you show it, say that: "On the free tier this takes about a minute." Show the real counts ("N of 22 executions finished") and **Open in workspace**. The badge changes to "Live run". If the Backend is asleep or the run fails, show the "Backend: starting" or "unavailable" message. That is a real, designed state and the recorded evidence stays usable. Do not film a live segment unless the Gate B manual steps have passed for you.
 
 ## Do not say
 

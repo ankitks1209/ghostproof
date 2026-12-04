@@ -48,3 +48,11 @@ The plan's internal cutoff (Dec 4, 10:00 PM IST, 16:30 UTC) has passed. The offi
 ## Deferred
 
 Running a repository you own, more fixtures, Ghost Replay, Evidence Chain, Detection Matrix, test-file differences and K4 to K6 are deferred until after submission.
+
+## Submission sprint (video and Devpost)
+
+1. Do the zero-cost dashboard check (a few minutes, no hosted request to the Backend). It is the only outstanding mandatory Gate B item.
+2. Record the video from `docs/submission/demo-walkthrough.md`. Opening the page wakes the Backend, which no longer matters unless you still plan a cold-start attempt.
+3. Put the video link in `README.md` (line "Demo video") and in `docs/submission/devpost.md`.
+4. Paste `docs/submission/devpost.md` into the Devpost form. Check the Gate B sentence still matches what you decided. Add `docs/submission/kiro-usage.md` and `docs/architecture.md` links if the form has a place for them.
+5. Confirm eligibility, category and the current deadline on the Devpost page. Submit and save the confirmation.

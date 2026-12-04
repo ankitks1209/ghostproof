@@ -460,7 +460,7 @@ Note: earlier work on the Frontend report model and accessible tables after task
   - [ ] 17.2 Checkpoint — Execute Gate B [HUMAN]
     - A human deploys the Backend to Render Free and the Frontend to Cloudflare Pages, runs `docs/feasibility/gate-b.md`, and records results in `docs/feasibility/gate-b-results.md`: reference Run duration versus the 60 s target, aggregate peak memory versus 450 MB, Report size, 409 rejection, release compatibility, hosted-versus-CLI `identical`, cold start and recovery after hibernation (or the reason it could not be measured), and Frontend reachability while the Backend sleeps. Results are labeled as measurements of one deployment, not benchmarks.
     - Stop: if any item fails, stop the affected work and request a human deployment decision.
-    - Status 2026-12-04: automated hosted measurements are recorded in `docs/feasibility/gate-b-results.md` (revision `36a5c8b`). The owner accepted the 61.41 s run as a design-target deviation. Cold start, recovery, Frontend-while-asleep, the browser live run and the zero-cost re-check are pending: `docs/feasibility/gate-b-manual-runbook.md`. Not ticked: a human records the Gate B decision.
+    - Status 2026-12-04: automated hosted measurements are recorded in `docs/feasibility/gate-b-results.md` (revision `36a5c8b`). The owner accepted the 61.41 s, 66.93 s and 66 s runs as design-target deviations. A decision proposal is in `docs/feasibility/gate-b-decision-proposal.md`. Cold start, recovery, Frontend-while-asleep, the browser live run and the zero-cost re-check are pending: `docs/feasibility/gate-b-manual-runbook.md`. Not ticked: a human records the Gate B decision.
     - Ensure all tests pass, ask the user if questions arise.
     - _Requirements: 19.4–19.8, 19.10_
 

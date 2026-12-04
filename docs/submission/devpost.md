@@ -35,7 +35,7 @@ Architecture (`docs/architecture.md`): a Python 3.12 engine (standard library an
 - A test marked `xfail(strict=True)` made pytest report a failure, which a naive classifier counts as a kill. A real-subprocess test caught it, and the classifier now records it as inconclusive.
 - pytest 9 drops the file name from test ids under our isolated configuration unless targets are absolute paths.
 - Installing the package writes bytecode into the fixture folder, which our integrity check rightly rejects.
-- The free Render plan has 0.1 CPU. The final hosted run took 61.41 seconds against our 60 second design target. We report it as a target deviation, the project owner accepted it as such, and we did not tune anything to hide it.
+- The free Render plan has 0.1 CPU. Hosted runs took 61.41, 66.93 and 66 seconds against our 60 second design target. We report them as target deviations, the project owner accepted them as such, and we did not tune anything to hide them.
 - Two languages kept honest: the TypeScript and Python canonical encoders share test vectors, and the browser recomputes the same evidence hash.
 
 ## Accomplishments that we're proud of
@@ -67,6 +67,6 @@ Kiro, Python 3.12, pytest, Hypothesis, FastAPI, React, TypeScript, Vite, IBM Ple
 ## Statements to keep accurate
 
 - It measures detection by the claimed tests on one synthetic example. It does not prove correctness, coverage or authenticity, and it does not say a surviving mutant is a real bug.
-- The hosted measurements are one deployment on one day (2026-12-04, Backend revision `36a5c8b`, Frontend `de60313`). The 61.41 second run is a target deviation accepted by the owner. Cold start, recovery and the browser live run were [fill in from `docs/feasibility/gate-b-results.md`: measured values, or "not measured"]. Do not say Gate B passed unless you have recorded that decision.
+- The hosted measurements are one deployment on one day (2026-12-04, Backend revision `36a5c8b`, Frontend `de60313`). Three hosted runs completed 22 of 22 executions with the same Evidence_Hash and `identical` comparisons. They took 61.41 s, 66.93 s and 66 s against a 60 s design target, and the owner accepted these as documented deviations. The cgroup lifetime memory peak was 106 to 112 MB against a 450 MB limit. Cold start and recovery after hibernation were not measured, because hibernation could not be established. Say Gate B passed only if you have recorded that decision (`docs/feasibility/gate-b-decision-proposal.md`).
 - WCAG 2.2 AA is the target, not a certification. Automated checks found no violations in Chrome. No screen reader was used.
 - The controlled challenge was not a blind experiment.

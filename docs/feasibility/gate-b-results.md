@@ -48,7 +48,7 @@ Taken by the project owner against the same Backend revision `36a5c8baf842f65480
 | Browser live run (20:02:05Z to 20:03:11Z) | completed; downloaded Report `identical` to the recorded Report and to the script Report; Evidence_Hash `31c51b18b3f4172d98e1a1aed332df079a9b56c4276609a756e42c5077cd1ecb` recomputed from the payload locally | `docs/feasibility/gate-b-hosted-evidence-cycle1/browser/` |
 | Memory, both runs | cgroup lifetime peak 106,057,728 B against 450,000,000 B; `evidence_sufficient` true; server and child containment true; all event counters 0 including `oom_kill`; `memory.max` 536,870,912 B; sampled memory not measured | the `run_metadata` of both Reports |
 | Cleanup and failure | `cleanup_failures` empty, no failure, `run_status` completed in both | the same |
-| Run duration against the 60 s design target | 66.93 s client-observed (script), 65 s and 66 s between recorded timestamps. Target deviation, mandatory limits met (no execution timed out, far inside the 10 minute Run_Deadline). The owner's acceptance on record names the 61.41 s run, so the owner should confirm that these 65 to 67 s runs fall under the same acceptance. | as above |
+| Run duration against the 60 s design target | 66.93 s client-observed (script), 65 s and 66 s between recorded timestamps. Target deviation, mandatory limits met (no execution timed out, far inside the 10 minute Run_Deadline). The owner accepted these as well on 2026-12-04 (see "Owner decisions recorded"). | as above |
 
 Across the three hosted runs of 2026-12-04 the client-observed duration was 61.41 s, 66.93 s and (browser) 66 s between recorded timestamps. These are single-deployment measurements on a 0.1 CPU free instance, not benchmarks.
 
@@ -59,8 +59,9 @@ Restart indicator, not a timed measurement: the lifetime peak was 111,538,176 B 
 | Date (UTC) | Decision | Condition and scope |
 |---|---|---|
 | 2026-12-04 | The 61.41 s client-observed run (about 1.4 s over the 60 s design target) is accepted as a **documented design-target deviation**, not a failure of a mandatory acceptance criterion. | Given by the project owner in the release instruction. It holds only while the mandatory limits are met. Measured so far: no execution timed out (Execution_Timeout 30 s), the Run finished far inside the Run_Deadline (10 min, provisional), memory 111,538,176 B against 450,000,000 B with sufficient cgroup evidence, 409 `busy` matched, hosted Evidence_Payload identical to the CLI and to the recorded report. The zero-cost re-check is not measured yet, so the acceptance is conditional on it. The deviation is disclosed wherever the duration is quoted. |
+| 2026-12-04 (later) | The 66.93 s client-observed run and the 66 s (between recorded timestamps) browser run are accepted as documented design-target deviations too, not mandatory acceptance failures. This covers all three measured durations: 61.41 s, 66.93 s and 66 s. | Same condition as above: the mandatory limits hold (they do in all three runs) and the deviation is disclosed wherever a duration is quoted. If genuine hibernation cannot be established, the cold-start and hibernation-specific checks stay NOT MEASURED. Nothing is passed on their behalf. |
 
-This does not pass Gate B. A confirmed cold start, recovery after hibernation, Frontend reachability while the Backend sleeps and the zero-cost re-check are still NOT MEASURED. The browser live run was observed (see above). Run them in the order in `docs/feasibility/gate-b-manual-runbook.md`.
+The Gate B decision is prepared for review in `docs/feasibility/gate-b-decision-proposal.md`. This does not pass Gate B. A confirmed cold start, recovery after hibernation, Frontend reachability while the Backend sleeps and the zero-cost re-check are still NOT MEASURED. The browser live run was observed (see above). Run them in the order in `docs/feasibility/gate-b-manual-runbook.md`.
 
 ## Decision
 
